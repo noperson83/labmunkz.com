@@ -57,3 +57,6 @@ logs/
 *.server-secret-backup
 *.orig
 /.lovato-refresh-*/
+.venv*/
+/.venv
+.music-analysis.lock

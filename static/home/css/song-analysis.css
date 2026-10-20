@@ -1,0 +1,19 @@
+.music-detail-page .song-analysis-waveform {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    color: #efc276;
+}
+.music-detail-page .song-analysis-waveform figcaption {
+    margin-bottom: .35rem;
+    font: inherit;
+    font-size: .9rem;
+}
+.music-detail-page .song-analysis-waveform canvas {
+    display: block;
+    width: 100%;
+    /* Override the legacy site-wide canvas height without changing other players. */
+    height: 72px !important;
+    background: rgba(37, 20, 14, .55);
+    border-radius: 4px;
+}

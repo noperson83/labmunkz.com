@@ -3,8 +3,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 from mutagen.id3 import COMM, ID3, ID3NoHeaderError, TCON, TCOM, TDRC, TENC, TIT2, TALB, TOPE, TPUB, TRCK, TPE1, TPE2, TPOS, TBPM, USLT
-import librosa
-import numpy as np
+from .audio_analysis import (AnalysisBusy, AnalysisFailed, analysis_lock,
+                             analyze_in_worker, has_analysis, save_analysis)
 
 from .models import AudioFile
 
@@ -116,17 +116,16 @@ def analyze_bpm(request, pk):
     if not audio.audio_file:
         return JsonResponse({'error': 'This song has no MP3 file.'}, status=400)
     try:
-        samples, sample_rate = librosa.load(audio.audio_file.path, sr=None, mono=True)
-        tempo, _ = librosa.beat.beat_track(y=samples, sr=sample_rate)
-        bpm = float(np.asarray(tempo).reshape(-1)[0])
-        audio.bpm = round(bpm, 2)
-        audio.bpm2 = f'{bpm:.2f}'
-        audio.duration = len(samples) / sample_rate
-        audio.analyzed = True
-        audio.save(update_fields=['bpm', 'bpm2', 'duration', 'analyzed'])
-        return JsonResponse({'ok': True, 'bpm': audio.bpm, 'duration': audio.duration, 'message': f'BPM analyzed at {audio.bpm:.2f}.'})
-    except Exception as exc:
-        return JsonResponse({'error': f'BPM analysis failed: {exc}'}, status=500)
+        if not has_analysis(audio):
+            with analysis_lock():
+                data = analyze_in_worker(audio.audio_file.path, timeout=25)
+                save_analysis(audio, data)
+        message = f'Estimated BPM: {audio.bpm:.2f}.' if audio.bpm else 'Analysis complete; no reliable beat detected.'
+        return JsonResponse({'ok': True, 'bpm': audio.bpm, 'duration': audio.duration, 'message': message})
+    except AnalysisBusy as exc:
+        return JsonResponse({'error': str(exc)}, status=409)
+    except (AnalysisFailed, OSError, ValueError) as exc:
+        return JsonResponse({'error': str(exc)}, status=422)
 
 
 @login_required

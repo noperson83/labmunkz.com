@@ -1,0 +1,7 @@
+{% if music_detail.rms_data %}
+<figure class="song-analysis-waveform">
+  <figcaption>Track waveform</figcaption>
+  <canvas id="songWaveform" role="img" aria-label="Audio energy across {{ music_detail.title }}">Audio waveform</canvas>
+</figure>
+{{ music_detail.rms_data|json_script:'songWaveformData' }}
+{% endif %}
