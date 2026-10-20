@@ -17,9 +17,18 @@ from posts.models import Post
 def index(request):
     template_name = 'index.html'
 
-    posts = Post.objects.filter(is_public=True).order_by("-created_at")[:20]  # Fetch latest 20 posts
+    posts = (
+        Post.objects.filter(is_public=True)
+        .select_related("author", "video", "audio")
+        .prefetch_related("images", "likes", "comments")
+        .order_by("-created_at")[:20]
+    )
     artistprofile_detail = ArtistProfile.objects.filter(id=request.user.id)
-    doll_hair = AudioFile.objects.filter(group_album=1).order_by('track_number')
+    doll_hair = (
+        AudioFile.objects.filter(group_album=1)
+        .select_related("group_album", "group_album__group")
+        .order_by('track_number')
+    )
 
     return render(
                 request,
@@ -83,3 +92,29 @@ def unsubscribe(request, email):
 def easter_egg(request):
     """Render the playful easter egg page."""
     return render(request, "home/easter_egg.html")
+
+def bpmmunkz_pulse(request):
+    """Render the BPM Munkz Pulse product page."""
+    return render(request, "home/bpmmunkz_pulse.html")
+
+def bpmmunkz_pulse_privacy(request):
+    """Render the BPM Munkz Pulse privacy policy."""
+    return render(request, "home/bpmmunkz_pulse_privacy.html")
+
+def munkz_fidget_toy(request):
+    """Render the Munkz Fidget Toy product page."""
+    return render(request, "home/munkz_fidget_toy.html")
+
+def munkz_fidget_toy_privacy(request):
+    """Render the Munkz Fidget Toy privacy policy."""
+    return render(request, "home/munkz_fidget_toy_privacy.html")
+
+
+def quvoretro(request):
+    """Render the QuvoRetro product page."""
+    return render(request, "home/quvoretro.html")
+
+
+def quvoretro_privacy(request):
+    """Render the QuvoRetro privacy policy."""
+    return render(request, "home/quvoretro_privacy.html")

@@ -1,20 +1,144 @@
 {% extends "home/base.html" %}
+{% block title %}<title>Edit Artist Kit</title>{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="card-login">
-        <div class="edit-profile-container">
-            <h2>Edit Profile</h2>
-            
-            <form method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
-                {{ form.as_p }}
-
-                <button type="submit" class="btn btn-success">Save Changes</button>
-            </form>
-
-            <a href="{% url 'munkz:artist-profile' artist.id %}" class="btn btn-secondary">Cancel</a>
+<section class="edit-kit">
+    <div class="edit-kit__header">
+        <div>
+            <span class="eyebrow">Exposure Input</span>
+            <h1>Edit Artist Kit</h1>
+            <p>Keep this filled out so your public profile, promo links, calendar, and artist display stay useful.</p>
         </div>
+        <a href="{% url 'munkz:artist-dashboard' %}">Back to Dashboard</a>
     </div>
-</div>
+
+    <form method="POST" enctype="multipart/form-data" class="edit-kit__form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="edit-field{% if field.field.widget.input_type == 'checkbox' %} edit-field--check{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <div class="edit-kit__actions">
+            <button type="submit">Save Artist Kit</button>
+            <a href="{% url 'munkz:artist-dashboard' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.edit-kit {
+    width: min(100% - 32px, 980px);
+    margin: 2rem auto 3rem;
+}
+
+.edit-kit__header,
+.edit-kit__form {
+    border: 1px solid rgba(123, 39, 39, 0.18);
+    border-radius: 8px;
+    background: rgba(255, 247, 232, 0.94);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
+.edit-kit__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem;
+}
+
+.edit-kit h1 {
+    margin: 0;
+    color: #7b2727;
+}
+
+.edit-kit p {
+    margin: 0.35rem 0 0;
+}
+
+.edit-kit__header a,
+.edit-kit__actions a,
+.edit-kit__actions button {
+    min-height: 40px;
+    padding: 0.6rem 0.85rem;
+    border: 0;
+    border-radius: 6px;
+    background: #7b2727;
+    color: #fff7e8;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.edit-kit__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 1.1rem;
+}
+
+.edit-field {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.edit-field label {
+    color: #241b17;
+    font-weight: 800;
+}
+
+.edit-field input,
+.edit-field textarea,
+.edit-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid rgba(36, 27, 23, 0.22);
+    border-radius: 6px;
+    background: #fffaf1;
+    color: #241b17;
+    font: inherit;
+}
+
+.edit-field textarea,
+.edit-field:has(textarea) {
+    grid-column: 1 / -1;
+}
+
+.edit-field--check {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+
+.edit-field--check input {
+    width: auto;
+}
+
+.edit-kit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+    .edit-kit__header,
+    .edit-kit__form {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-kit__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
 {% endblock %}

@@ -1,5 +1,11 @@
 from django.contrib import admin
-from .models import AudioFile, Video
+from .models import AudioFile, Stem, Video
+
+
+class StemInline(admin.TabularInline):
+    model = Stem
+    extra = 0
+    fields = ('stem_type', 'audio_file', 'volume')
 
 
 class AudioFileAdmin(admin.ModelAdmin):
@@ -13,6 +19,7 @@ class AudioFileAdmin(admin.ModelAdmin):
                                          'discript', 'rms_list', 'rms_bass', 'rms_mid', 'rms_treble', 'heard','likes', 'nots', 'dls'], 'classes': ['collapse']}),
     ]
     search_fields = ['title', 'group_album', 'track_number']
+    inlines = [StemInline]
 
 
 @admin.register(Video)
@@ -25,3 +32,10 @@ class VideoAdmin(admin.ModelAdmin):
 
 # Register AudioFile
 admin.site.register(AudioFile, AudioFileAdmin)
+
+
+@admin.register(Stem)
+class StemAdmin(admin.ModelAdmin):
+    list_display = ('audio', 'stem_type', 'audio_file', 'volume', 'created_at')
+    list_filter = ('stem_type',)
+    search_fields = ('audio__title', 'audio__artist')

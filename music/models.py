@@ -55,6 +55,12 @@ class AudioFile(models.Model):
     contact_email = models.EmailField(max_length=254, blank=True, help_text='Contact@email.com')
     album_art = models.ImageField(upload_to=upload_to_artist_folder, null=True, blank=True, max_length=60, help_text='albumcover.jpg')
     audio_file = models.FileField(upload_to=upload_to_artist_folder2, null=True, blank=True, max_length=180, help_text='TrackName.mp3') 
+    bpm = models.FloatField(null=True, blank=True, help_text='Detected beats per minute')
+    bpm2 = models.CharField(max_length=255, default='Unknown BPM', help_text='Displayed BPM')
+    analyzed = models.BooleanField(default=False)
+    duration = models.FloatField(null=True, blank=True)
+    key = models.CharField(max_length=10, null=True, blank=True)
+    rms_data = models.JSONField(null=True, blank=True)
     rms_list = models.CharField(max_length=1200000, default='Unknown RMS', help_text='Song RMS')
     rms_bass = models.CharField(max_length=1200000, default='Unknown Bass RMS', help_text='Song Bass')
     rms_mid = models.CharField(max_length=1200000, default='Unknown Mids RMS', help_text='Song Mids')
@@ -85,6 +91,27 @@ class AudioFile(models.Model):
             """Returns the url to access a detail record for this install."""
             
             return reverse('audiofile', args=[str(self.pk)])
+
+
+class Stem(models.Model):
+    STEM_TYPES = (
+        ('vocals', 'Vocals'),
+        ('drums', 'Drums'),
+        ('bass', 'Bass'),
+        ('music', 'Music'),
+        ('other', 'Other'),
+    )
+    audio = models.ForeignKey(AudioFile, on_delete=models.CASCADE, related_name='stems')
+    stem_type = models.CharField(max_length=20, choices=STEM_TYPES, default='other')
+    audio_file = models.FileField(upload_to='stems/')
+    volume = models.FloatField(default=1.0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['stem_type', 'id']
+
+    def __str__(self):
+        return f'{self.audio.title} - {self.get_stem_type_display()}'
     
 def upload_to_videos_folder(instance, filename):
     """Upload videos to /media/videos/"""

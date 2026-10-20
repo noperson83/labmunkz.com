@@ -1,4 +1,189 @@
 /* shop.css */
+.shop-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #744f2b;
+    background: #211a18 url('headermid.jpg') repeat-x center / auto 100%;
+    color: #fff0c7;
+    font-family: 'LabFont', sans-serif;
+}
+
+.shop-breadcrumbs {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    color: #fff0c7;
+    font: 700 1rem/1.4 'LabFont', sans-serif;
+    letter-spacing: 0;
+}
+
+.shop-breadcrumbs a {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 3px solid transparent;
+    color: #fff0c7;
+    font: inherit;
+    letter-spacing: 0;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.shop-breadcrumbs a:visited {
+    color: #fff0c7;
+}
+
+.shop-breadcrumbs a:hover {
+    background: #2c201b;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.shop-breadcrumbs a[aria-current="page"] {
+    border-bottom-color: #b8722d;
+    background: #2c201b;
+    color: #f2d49a;
+}
+
+.shop-breadcrumbs a:focus-visible {
+    outline: 2px solid #f2d49a;
+    outline-offset: 2px;
+}
+
+.shop-display-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.5rem 1rem;
+}
+
+.shop-display-controls[hidden] {
+    display: none;
+}
+
+.shop-display-controls label {
+    font-size: 1rem;
+}
+
+.shop-display-controls select {
+    min-width: 0;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0.4rem;
+    border: 1px solid #744f2b;
+    border-radius: 4px;
+    background: #2c201b;
+    color: #fff0c7;
+    font: 1rem/1.4 'LabFont', sans-serif;
+}
+
+.shop-view-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 2px;
+}
+
+.shop-view-switch button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #744f2b;
+    border-radius: 4px;
+    background: #2c201b;
+    color: #fff0c7;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.shop-view-switch button[aria-pressed="true"] {
+    border-color: #f2d49a;
+    background: #b8722d;
+    color: #17110d;
+}
+
+.shop-view-switch button:hover {
+    background: #f2d49a;
+    color: #17110d;
+}
+
+.shop-display-controls select:focus-visible,
+.shop-view-switch button:focus-visible {
+    outline: 2px solid #f2d49a;
+    outline-offset: 2px;
+}
+
+.shop-header--footer {
+    margin: 1.1rem 0 0;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid rgba(112, 65, 35, 0.65);
+    border-radius: 6px;
+    background: rgba(35, 20, 14, 0.72);
+    box-shadow: inset 0 1px rgba(255, 231, 177, 0.14);
+    color: #f2d49a;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    line-height: 1.25;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .shop-breadcrumbs {
+        flex-basis: 100%;
+        gap: 0.125rem;
+        padding: 0.375rem;
+        font-size: 0.9375rem;
+    }
+
+    .shop-breadcrumbs a {
+        min-width: 44px;
+        padding: 0.5rem 0.375rem;
+    }
+
+    .shop-display-controls {
+        width: 100%;
+        padding: 0 0.5rem 0.5rem;
+    }
+
+    .shop-display-controls select {
+        flex: 1;
+        width: 0;
+    }
+
+    .shop-display-controls label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .shop-header--footer {
+        margin-top: 0.75rem;
+        padding: 0.5rem 0.6rem;
+    }
+}
+
 .shopping-cart-button {
     position: fixed;
     top: 20px;
@@ -36,45 +221,66 @@
 /* Product List Styles */
 .product-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    margin: 20px 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    align-items: start;
+    gap: 16px;
+    margin: 1rem 0;
     padding: 0;
     list-style: none;
 }
 
 .product-list li {
+    min-width: 0;
     background-color: #fff;
     border: 1px solid #ddd;
     border-radius: 5px;
     overflow: hidden;
     text-align: center;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease-in-out;
+    transition: border-color 160ms ease;
 }
 
 .product-list li:hover {
-    transform: scale(1.05);
+    border-color: #b8722d;
+}
+
+.product-thumbnail {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f0f0f0;
+    color: #744f2b;
 }
 
 .product-list img {
-    max-width: 100%;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
     display: block;
 }
 
 .product-list h3 {
     font-size: 18px;
-    margin: 10px 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0.65rem 0.75rem 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .product-list p {
     font-size: 16px;
     color: #555;
-    margin: 10px 0;
+    margin: 0;
+    padding: 0.35rem 0.75rem 0.75rem;
+    line-height: 1.4;
 }
 
 .product-list a {
+    display: block;
     text-decoration: none;
     color: #007bff;
     font-weight: bold;
@@ -82,6 +288,209 @@
 
 .product-list a:hover {
     color: #0056b3;
+}
+
+.product-list a:focus-visible {
+    outline: 3px solid #b8722d;
+    outline-offset: -3px;
+}
+
+.product-list .product-list-empty {
+    grid-column: 1 / -1;
+    padding: 1rem;
+}
+
+.product-list[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+}
+
+.product-list[data-view="list"] a {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) minmax(6rem, auto);
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    text-align: left;
+}
+
+.product-list[data-view="list"] .product-thumbnail {
+    width: 88px;
+    height: 72px;
+    aspect-ratio: auto;
+    border-radius: 3px;
+}
+
+.product-list[data-view="list"] h3,
+.product-list[data-view="list"] p {
+    padding: 0;
+}
+
+.product-list[data-view="list"] p {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+    .product-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .product-list h3 {
+        padding-inline: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .product-list[data-view="list"] a {
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 0.25rem 0.75rem;
+        padding: 0.5rem;
+    }
+
+    .product-list[data-view="list"] .product-thumbnail {
+        grid-row: 1 / 3;
+        width: 72px;
+        height: 72px;
+    }
+
+    .product-list[data-view="list"] h3 {
+        align-self: end;
+    }
+
+    .product-list[data-view="list"] p {
+        grid-column: 2;
+        align-self: start;
+        text-align: left;
+    }
+}
+
+/* Books belong to the shop stylesheet so its version also refreshes these rules. */
+.shop-books-section {
+    margin-top: 2rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid #744f2b;
+    border-bottom: 1px solid #744f2b;
+    background: #211a18;
+    color: #fff0c7;
+    font: 400 1rem/1.6 'LabFont', sans-serif;
+    letter-spacing: 0;
+    scroll-margin-top: 5rem;
+}
+
+.shop-books-section__heading,
+.shop-books-section .shop-books-list {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.shop-books-section__eyebrow {
+    color: #f2d49a;
+    font: 400 1rem/1.5 'LabFont', sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.shop-books-section h2 {
+    margin: 0.25rem 0 1.25rem;
+    color: #fff0c7;
+    font: 700 1.75rem/1.3 'LabFont', sans-serif;
+    letter-spacing: 0;
+}
+
+.shop-books-section .shop-books-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.shop-books-section .external-product-card {
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #744f2b;
+    border-radius: 6px;
+    background: #2c201b;
+    list-style: none;
+}
+
+.shop-books-section .external-product-card > a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 230px;
+    padding: 1.5rem;
+    border-radius: 5px;
+    color: #fff0c7;
+    font: inherit;
+    letter-spacing: 0;
+    text-align: left;
+    text-decoration: none;
+}
+
+.shop-books-section .external-product-card h3 {
+    margin: 0;
+    color: #fff0c7;
+    font: 700 1.25rem/1.4 'LabFont', sans-serif;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+}
+
+.shop-books-section .external-product-card p {
+    margin: 0 0 0.5rem;
+    color: #f2d49a;
+    font: 400 1rem/1.6 'LabFont', sans-serif;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+}
+
+.shop-books-section .external-product-card__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    min-height: 44px;
+    max-width: 100%;
+    margin-top: auto;
+    padding: 0.625rem 1rem;
+    border-radius: 4px;
+    background: #b8722d;
+    color: #17110d;
+    font: 700 1rem/1.5 'LabFont', sans-serif;
+    letter-spacing: 0;
+}
+
+.shop-books-section .external-product-card > a:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.shop-books-section .external-product-card > a:hover .external-product-card__button {
+    background: #f2d49a;
+}
+
+.shop-books-section .external-product-card > a:focus-visible {
+    outline: 3px solid #f2d49a;
+    outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+    .shop-books-section .shop-books-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shop-books-section .external-product-card > a {
+        min-height: 210px;
+        padding: 1.25rem;
+    }
 }
 
 /* Product Detail Styles */

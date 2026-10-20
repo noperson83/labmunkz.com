@@ -1,0 +1,127 @@
+{% extends "home/lovato_apps_base.html" %}
+{% load static %}
+{% block title %}QuvoRetro — QR cards for your phone and wrist | Lovato Technologies LLC{% endblock %}
+{% block description %}Less typing. More connecting. Create QR business cards, website links and text for your Android phone and paired Wear OS watch. Get QuvoRetro for $3.99 on Google Play.{% endblock %}
+{% block accent %}#ffaf94{% endblock %}
+{% block glow %}#e66e5138{% endblock %}
+{% block support_email %}Lovatotechno@gmail.com{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'home/images/quvoretro/release-20261018/quvoretro-page-20261018.css' %}">
+<div class="quvo-page">
+  <section class="q-hero" aria-labelledby="quvoretro-title">
+    <div class="q-hero-copy">
+      <div class="q-wordmark">
+        <img src="{% static 'home/images/quvoretro/quvoretro-nested.svg' %}" width="52" height="52" alt="">
+        <span>QuvoRetro</span>
+      </div>
+      <p class="q-eyebrow"><span aria-hidden="true"></span> Available now · Android + Wear OS</p>
+      <h1 id="quvoretro-title">Less typing.<br><em>More connecting.</em></h1>
+      <p class="q-intro">Your business card, website or a few useful words. Turn them into QR cards that are ready to show on your phone—and close at hand on your paired watch.</p>
+      <div class="q-actions">
+        <a class="q-button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">$3.99 on Google Play <span aria-hidden="true">↗</span></a>
+        <a class="q-text-link" href="#see-quvoretro">See the app <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="q-small">One-time purchase. U.S. price; local prices may vary.</p>
+    </div>
+    <figure class="q-hero-visual">
+      <div class="q-hero-orbit" aria-hidden="true"></div>
+      <div class="q-phone">
+        <img src="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" width="1080" height="1920" fetchpriority="high" alt="QuvoRetro's Android home screen with Main QR, Create a QR card, and the saved-card library.">
+      </div>
+      <figcaption><span aria-hidden="true">↗</span> Your next introduction, ready.</figcaption>
+    </figure>
+  </section>
+
+  <div class="q-facts" aria-label="Purchase and privacy highlights">
+    <span><b>One purchase.</b> No subscription.</span>
+    <span><b>Your cards.</b> No in-app ads.</span>
+    <span><b>Get straight to it.</b> No QuvoRetro account.</span>
+  </div>
+
+  <section class="q-section" aria-labelledby="ready-title">
+    <div class="q-section-heading">
+      <div><p class="q-eyebrow">Create. Choose. Show.</p><h2 id="ready-title">A little less friction.<br>A better introduction.</h2></div>
+      <p>Keep the details you share most together, then choose the right card for the moment.</p>
+    </div>
+    <div class="q-feature-grid">
+      <article class="q-feature">
+        <p class="q-number">01 / MAKE A CARD</p>
+        <h3>Links, words and contact details.</h3>
+        <p>Create a website, text or business-card QR. Add just the details you want to share, then open the card to display its code.</p>
+      </article>
+      <article class="q-feature">
+        <p class="q-number">02 / CHOOSE YOUR MAIN QR</p>
+        <h3>One go-to card. A few favorites.</h3>
+        <p>Your Main QR is ready on the app's home screen, your widget and your live wallpaper. Favorites are a separate collection, so your go-to card stays clear.</p>
+      </article>
+      <article class="q-feature">
+        <p class="q-number">03 / KEEP IT ON YOUR WRIST</p>
+        <h3>Ready on Wear OS.</h3>
+        <p>Send your Main QR and up to eight favorites to the companion app on a compatible paired Wear OS watch. Received cards remain available to display while disconnected.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="see-quvoretro" class="q-section q-gallery-section" aria-labelledby="screens-title">
+    <div class="q-section-heading">
+      <div><p class="q-eyebrow">A closer look</p><h2 id="screens-title">From your phone<br>to your wrist.</h2></div>
+      <p>A home-screen widget. A QR wallpaper. Themes that feel like you. Tap any image for a full-size view.</p>
+    </div>
+    <div class="q-gallery">
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" aria-label="Open the full-size QuvoRetro home-screen image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" loading="lazy" alt="Android home screen showing Main QR and the saved-card library."></a>
+        <figcaption><strong>All your cards, together.</strong><span>Browse your library or find a card by name.</span></figcaption>
+      </figure>
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-main-qr.png' %}" aria-label="Open the full-size Main QR image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-main-qr.png' %}" loading="lazy" alt="A saved QR card displayed on the Android phone, with the Main QR control."></a>
+        <figcaption><strong>Bring your QR into view.</strong><span>Show a saved card, share its image or copy its content.</span></figcaption>
+      </figure>
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-widget.png' %}" aria-label="Open the full-size Android QR widget image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-widget.png' %}" loading="lazy" alt="QuvoRetro Main QR widget on an Android home screen."></a>
+        <figcaption><strong>Keep your Main QR close.</strong><span>Add the widget to your Android home screen.</span></figcaption>
+      </figure>
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-wallpaper.png' %}" aria-label="Open the full-size QR wallpaper preview"><img src="{% static 'home/images/quvoretro/release-20261018/phone-wallpaper.png' %}" loading="lazy" alt="Android preview of the QuvoRetro live wallpaper with the Main QR and card name."></a>
+        <figcaption><strong>A wallpaper with a purpose.</strong><span>Preview your Main QR as a live wallpaper.</span></figcaption>
+      </figure>
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-themes.png' %}" aria-label="Open the full-size themes and logos image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-themes.png' %}" loading="lazy" alt="QuvoRetro Options with color themes and logo choices."></a>
+        <figcaption><strong>Make it feel like yours.</strong><span>Choose a theme and keep your favorite logo styles handy.</span></figcaption>
+      </figure>
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-languages.png' %}" aria-label="Open the full-size language options image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-languages.png' %}" loading="lazy" alt="QuvoRetro's language selector showing interface language and regional options."></a>
+        <figcaption><strong>Your QR. Your language.</strong><span>Choose from twelve language and regional options.</span></figcaption>
+      </figure>
+      <figure class="q-shot">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-country-code.png' %}" aria-label="Open the full-size country-code suggestion image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-country-code.png' %}" loading="lazy" alt="Business-card phone-number field with a country-code suggestion and country selection."></a>
+        <figcaption><strong>Remember the country code.</strong><span>Get a suggestion based on your app language, choose another country, and apply it when you want. Existing numbers stay unchanged until you accept.</span></figcaption>
+      </figure>
+      <figure class="q-shot q-shot-watch">
+        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/watch-main-qr.png' %}" aria-label="Open the full-size Wear OS QR card image"><img src="{% static 'home/images/quvoretro/release-20261018/watch-main-qr.png' %}" loading="lazy" alt="A saved QR card displayed in the QuvoRetro Wear OS watch app."></a>
+        <figcaption><strong>Handy on your wrist.</strong><span>Open a saved card in the companion Wear OS app.</span></figcaption>
+      </figure>
+    </div>
+    <p class="q-small q-gallery-note">Actual app screens with demonstration content. A compatible paired Wear OS watch and companion-app setup are required for watch features.</p>
+  </section>
+
+  <section class="q-language-panel" aria-labelledby="languages-title">
+    <div><p class="q-eyebrow">A familiar interface</p><h2 id="languages-title">Your language.<br>Your own words.</h2><p>Choose an interface language or follow your device with System default. Your saved card content stays exactly as you entered it.</p></div>
+    <div class="q-language-list" aria-label="Twelve interface language and regional options">
+      <span lang="en">English</span><span lang="es">Español</span><span lang="ka">ქართული</span><span lang="el">Ελληνικά</span>
+      <span lang="pt">Português</span><span lang="pt-BR">Português (Brasil)</span><span lang="es-AR">Español (Argentina)</span><span lang="tr">Türkçe</span>
+      <span lang="ar" dir="rtl">العربية</span><span lang="ja">日本語</span><span lang="pt-PT">Português (Portugal / Madeira)</span><span lang="fr">Français</span>
+    </div>
+  </section>
+
+  <section class="q-privacy" aria-labelledby="privacy-title">
+    <div><p class="q-eyebrow">You choose what you share</p><h2 id="privacy-title">Created on your device.</h2><p>No QuvoRetro account required. Your cards are created and stored on your device. Choose the details you want others to see when they scan.</p></div>
+    <a class="q-text-link" href="/QuvoRetro/privacy/">Read the privacy policy <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="q-final" aria-labelledby="download-title">
+    <div><p class="q-eyebrow">Choose. Show. Connect.</p><h2 id="download-title">Ready for your<br>next introduction?</h2></div>
+    <div><a class="q-button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">$3.99 on Google Play <span aria-hidden="true">↗</span></a><p class="q-small">One-time purchase. U.S. price; local prices may vary.</p></div>
+  </section>
+  <div class="q-support"><p>Questions? <a href="mailto:Lovatotechno@gmail.com">Lovatotechno@gmail.com</a></p><a href="https://www.facebook.com/quvoretro/">Facebook <span aria-hidden="true">↗</span></a><a href="https://www.instagram.com/quvoretro/">Instagram <span aria-hidden="true">↗</span></a></div>
+</div>
+{% endblock %}

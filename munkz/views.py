@@ -13,8 +13,11 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes
 from django.contrib.auth import get_user_model, logout
 from django.contrib import messages
-from schedule.models import Event
-from posts.models import Post
+from django.db.models import Count, Q
+from schedule.models import Calendar, Event
+from posts.models import Post, Share
+from group.models import Album, Group
+from music.models import AudioFile
 
 def upcoming_events(request):
     events = Event.objects.filter(start__gte=now()).order_by("start")[:5]
@@ -54,35 +57,8 @@ def index(request):
     )
 
 def register_artist(request):
-    if request.method == "POST":
-        form = ArtistCreationForm(request.POST, request.FILES)
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.is_active = False  # Require email verification
-            user.is_superuser = False  # FIX: Explicitly set to False
-            user.is_staff = False  # Ensure this is set explicitly
-            user.save()
-
-            # Generate email verification link
-            current_site = get_current_site(request)
-            mail_subject = "Activate Your Artist Account - LabMunkz"
-            token = default_token_generator.make_token(user)
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            verification_link = f"https://{current_site.domain}{reverse('munkz:activate_account', kwargs={'uidb64': uid, 'token': token})}"
-            
-            message = render_to_string("registration/activation_email.html", {
-                "user": user,
-                "verification_link": verification_link,
-            })
-            send_mail(mail_subject, message, "letsreaddad@gmail.com", [user.email])
-            # Redirect to the "Check your email" page
-            return redirect("munkz:email_verification_sent")
-        else:
-            messages.error(request, "There were errors in your submission. Please check below.")
-    else:
-        form = ArtistCreationForm()
-    
-    return render(request, "registration/register.html", {"form": form})
+    messages.info(request, "Public signup is closed. Contact Lab Munkz for account access.")
+    return redirect("login")
 
 def artist_logout(request):
     logout(request)
@@ -91,7 +67,71 @@ def artist_logout(request):
 @login_required
 def artist_dashboard(request):
     artist = request.user
-    return render(request, "dashboard.html", {"artist": artist})
+    personal_calendar = Calendar.objects.get_or_create_calendar_for_object(
+        artist,
+        name=f"{artist.display_name()} Calendar",
+    )
+    fields_to_save = []
+    if artist.calendar_id != personal_calendar.id:
+        artist.calendar = personal_calendar
+        fields_to_save.append("calendar")
+    if not artist.has_calendar_access:
+        artist.has_calendar_access = True
+        fields_to_save.append("has_calendar_access")
+    if fields_to_save:
+        artist.save(update_fields=fields_to_save)
+
+    profile_checks = [
+        ("Stage name", artist.stage_name),
+        ("Bio", artist.bio),
+        ("Profile photo", artist.profile_pic),
+        ("Cover photo", artist.cover_photo),
+        ("Website", artist.website),
+        ("Phone", artist.phone_number),
+        ("Instagram", artist.instagram_url),
+        ("YouTube", artist.youtube_url),
+        ("Spotify", artist.spotify_url),
+    ]
+    completed_profile_items = sum(1 for _, value in profile_checks if value)
+    profile_completion = round((completed_profile_items / len(profile_checks)) * 100)
+    missing_profile_items = [label for label, value in profile_checks if not value]
+
+    artist_post_stats = Post.objects.filter(author=artist).aggregate(
+        post_count=Count("id", distinct=True),
+        total_likes=Count("likes", distinct=True),
+        total_comments=Count("comments", distinct=True),
+    )
+    artist_posts = Post.objects.filter(author=artist).prefetch_related("likes", "comments").order_by("-created_at")
+    recent_posts = artist_posts[:5]
+    post_count = artist_post_stats["post_count"]
+    total_likes = artist_post_stats["total_likes"]
+    total_comments = artist_post_stats["total_comments"]
+    total_shares = Share.objects.filter(post__author=artist).count()
+
+    upcoming_events = Event.objects.filter(
+        Q(calendar=personal_calendar) |
+        Q(creator=artist) |
+        Q(lead=artist) |
+        Q(artist=artist),
+        start__gte=now(),
+    ).distinct().order_by("start")[:5]
+
+    context = {
+        "artist": artist,
+        "personal_calendar": personal_calendar,
+        "calendar_url": personal_calendar.get_absolute_url(),
+        "calendar_create_url": reverse("schedule:calendar_create_event", kwargs={"calendar_slug": personal_calendar.slug}),
+        "profile_completion": profile_completion,
+        "missing_profile_items": missing_profile_items,
+        "post_count": post_count,
+        "total_likes": total_likes,
+        "total_comments": total_comments,
+        "total_shares": total_shares,
+        "recent_posts": recent_posts,
+        "upcoming_events": upcoming_events,
+        "public_profile_url": request.build_absolute_uri(reverse("munkz:artist-detail", args=[artist.id])),
+    }
+    return render(request, "dashboard.html", context)
 
 @login_required
 def edit_artist_profile(request):
@@ -100,7 +140,7 @@ def edit_artist_profile(request):
         form = ArtistChangeForm(request.POST, request.FILES, instance=artist)
         if form.is_valid():
             form.save()
-            return redirect("munkz:artist_dashboard")
+            return redirect("munkz:artist-dashboard")
     else:
         form = ArtistChangeForm(instance=artist)
     return render(request, "edit_profile.html", {"form": form})
@@ -133,7 +173,7 @@ def clock_in(request):
         form = ArtistClockInForm(request.POST)
         if form.is_valid():
             artist.clock_in(now())
-            return redirect("artist_dashboard")
+            return redirect("munkz:artist-dashboard")
     else:
         form = ArtistClockInForm()
     return render(request, "clock_in.html", {"form": form})
@@ -146,7 +186,7 @@ def clock_out(request):
         form = ArtistClockOutForm(request.POST)
         if form.is_valid():
             artist.clock_out(now())
-            return redirect("artist_dashboard")
+            return redirect("munkz:artist-dashboard")
     else:
         form = ArtistClockOutForm()
     return render(request, "clock_out.html", {"form": form})
@@ -172,35 +212,122 @@ def artist_profile(request, pk):
     artist = get_object_or_404(ArtistProfile, pk=pk)
     return render(request, "artist_profile.html", {"artist": artist})
 
+
+def _artist_credit_terms(artist):
+    terms = []
+    for value in (
+        artist.stage_name,
+        artist.first_name,
+        artist.last_name,
+        artist.display_name(),
+    ):
+        if not value:
+            continue
+        clean = value.strip()
+        if len(clean) >= 4 or clean.lower() in {"dom"}:
+            terms.append(clean)
+
+    if artist.stage_name:
+        for part in artist.stage_name.replace(".", " ").split():
+            clean = part.strip()
+            if len(clean) >= 4 or clean.lower() in {"dom"}:
+                terms.append(clean)
+
+    return sorted(set(terms), key=str.lower)
+
+
+def _credited_track_filter(terms):
+    query = Q()
+    for term in terms:
+        query |= Q(title__icontains=term) | Q(comment__icontains=term) | Q(discript__icontains=term)
+    return query
+
+
 def ArtistProfileView(request, id):
-    template_name = 'artist_detail.html'  # Specify your own template name/location
-    artist_detail = ArtistProfile.objects.get(id=id)
-    public_events = Event.objects.filter(start__gte=now()).order_by("start")[:5]
-    posts = Post.objects.all().filter(author__id__contains=id)
-    #worker_project_list = Project.objects.all().filter(workers__id__contains=id)
-    #project_event_list = Event.objects.all().filter(workers__id__contains=id)
-    
-    #ladder_list = Ladder.objects.filter(worker__id__exact=id)
-    #vehicle_list = Vehicle.objects.filter(worker__id__exact=id)
-    #power_tool_list = Power_Tool.objects.filter(worker__id__exact=id)
-    #tester_list = Tester.objects.filter(worker__id__exact=id)
-    #fiber_list = Fiber_Equipment.objects.filter(worker__id__exact=id)
-    #tool_list = Tool.objects.filter(worker__id__exact=id)
+    template_name = 'artist_detail.html'
+    artist_detail = get_object_or_404(ArtistProfile, id=id)
+    artist_group = artist_detail.group
+    credit_terms = _artist_credit_terms(artist_detail)
+    credit_query = _credited_track_filter(credit_terms)
+    credited_tracks = AudioFile.objects.none()
+    if credit_terms:
+        credited_tracks = AudioFile.objects.filter(credit_query).select_related("group_album", "group_album__group")
+
+    if artist_group:
+        groups = Group.objects.filter(pk=artist_group.pk)
+        group_members = ArtistProfile.objects.filter(group=artist_group).order_by("stage_name", "first_name")
+        album_filter = Q(group=artist_group)
+        if credit_terms:
+            album_filter |= Q(id__in=credited_tracks.exclude(group_album__isnull=True).values_list("group_album_id", flat=True))
+        albums = Album.objects.filter(album_filter).prefetch_related("genre").distinct().order_by("-release_date", "title")
+        track_filter = Q(group_album__group=artist_group)
+        if credit_terms:
+            track_filter |= credit_query
+        tracks = AudioFile.objects.filter(track_filter).select_related("group_album", "group_album__group").distinct().order_by(
+            "group_album__group__group_name",
+            "group_album__release_date",
+            "group_album__title",
+            "track_number",
+            "title",
+        )
+        calendars = []
+        try:
+            calendars.append(
+                Calendar.objects.get_or_create_calendar_for_object(
+                    artist_group,
+                    name=f"{artist_group.group_name} Calendar",
+                )
+            )
+        except Exception:
+            calendars = []
+    else:
+        groups = Group.objects.all().order_by("group_name")
+        group_members = ArtistProfile.objects.exclude(pk=artist_detail.pk).filter(group__isnull=False).order_by(
+            "group__group_name",
+            "stage_name",
+            "first_name",
+        )
+        albums = Album.objects.select_related("group").prefetch_related("genre").order_by("-release_date", "title")
+        tracks = AudioFile.objects.select_related("group_album", "group_album__group").order_by(
+            "group_album__group__group_name",
+            "group_album__release_date",
+            "track_number",
+            "title",
+        )
+        calendars = [
+            Calendar.objects.get_or_create_calendar_for_object(group, name=f"{group.group_name} Calendar")
+            for group in groups
+        ]
+
+    calendar_ids = [calendar.id for calendar in calendars]
+    public_events = Event.objects.filter(calendar_id__in=calendar_ids, visibility="public").order_by("start")
+    upcoming_events = public_events.filter(start__gte=now())[:5]
+    past_events = public_events.filter(start__lt=now()).order_by("-start")[:10]
+    posts = Post.objects.filter(author=artist_detail).prefetch_related("likes", "comments").order_by("-created_at")
+    featured_tracks = tracks.exclude(audio_file="")[:8]
+    stats = {
+        "groups": groups.count(),
+        "albums": albums.count(),
+        "tracks": tracks.count(),
+        "events": public_events.count(),
+    }
 
     return render(
         request,
         template_name,
         context={
             'artist': artist_detail,
+            'artist_group': artist_group,
+            'groups': groups,
+            'group_members': group_members,
+            'albums': albums,
+            'tracks': tracks,
+            'featured_tracks': featured_tracks,
             'public_events': public_events,
-            'posts': posts
-               #'project_event_list':project_event_list,
-               # 'ladder_list':ladder_list,
-               # 'vehicle_list':vehicle_list,
-               # 'power_tool_list':power_tool_list,
-               #'tester_list':tester_list,
-               # 'fiber_list':fiber_list,
-               # 'tool_list':tool_list
+            'upcoming_events': upcoming_events,
+            'past_events': past_events,
+            'posts': posts,
+            'stats': stats,
              }, 
     )
 

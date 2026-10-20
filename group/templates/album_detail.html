@@ -1,27 +1,54 @@
 {% extends "home/base.html" %}
 {% load static %}
 {% block scripter %}
-    <script src="{% static 'home/js/albumplayer.js' %}"></script>
+    <script src="{% static 'home/js/albumplayer.js' %}?v=20260814-album-player-2"></script>
 {% endblock %}
-{% block title %}<title id="songTitle2">{{ album_song_list.0.title }} by {{ album_detail.group }}</title>{% endblock %}
+{% block title %}<title id="songTitle2">{{ album_detail.title }} by {{ album_detail.group }}</title>{% endblock %}
 
 {% block content %}
 <div class="container-music">
   <div class="business-card-music">
+    {% with first_song=album_song_list.0 %}
     <div class="controls">  
-        <button style="width: 100%; margin: -4px auto;" id="songTitle">{{ album_song_list.0.title}}</button>
+        <button style="width: 100%; margin: -4px auto;" id="songTitle">{{ first_song.title|default:album_detail.title }}</button>
     </div>
     <div class="controls">
-        {{ album_song_list.0.group_album }} - {{ album_song_list.0.group_album.group }}
+        {{ album_detail.title }} - {{ album_detail.group }}
     </div>
     <div class="custom-audio-player">
         <span id="currentTime">0:00</span> <input type="range"  class="custom-range" id="seekBar" value="0" max="100"> <span id="duration">0:00</span>
     </div>
     <div class="music-player">
         <audio id="audioPlayer" controls hidden>
-            <source id="audioSource" src="{{ album_song_list.0.audio_file.url}}" type="audio/mpeg">
+            {% if first_song.audio_file %}
+            <source id="audioSource" src="{{ first_song.audio_file.url }}" type="audio/mpeg">
+            {% endif %}
             Your browser does not support the audio element.
         </audio>
+        {% if not first_song.audio_file %}
+        <p class="music-note">Audio files are being loaded for this release.</p>
+        {% endif %}
+        <div class="album-cassette-player" id="albumCassette" aria-label="Cassette album player">
+            <div class="cassette-shell">
+                <div class="cassette-backdrop" aria-hidden="true">
+                    {% if album_detail.cover_art %}
+                    <img src="{{ album_detail.cover_art.url }}" alt="">
+                    {% else %}
+                    <img src="{% static '/home/images/LMNlogo.jpg' %}" alt="">
+                    {% endif %}
+                </div>
+                <div class="cassette-screw cassette-screw--one"></div>
+                <div class="cassette-screw cassette-screw--two"></div>
+                <div class="cassette-screw cassette-screw--three"></div>
+                <div class="cassette-screw cassette-screw--four"></div>
+                <div class="cassette-reel cassette-reel--left"><span></span></div>
+                <div class="cassette-reel cassette-reel--right"><span></span></div>
+                <div class="cassette-window"></div>
+                <div class="cassette-tape-window"><span></span></div>
+                <div class="cassette-label"><strong class="cassette-track-title">{{ first_song.title|default:album_detail.title }}</strong></div>
+                <div class="cassette-brand" aria-hidden="true">LAB MUNKZ</div>
+            </div>
+        </div>
         <div class="controls" style="width:54%; margin: 0 auto;">  
             <button id="prevBtn"><i class="fas fa-backward"></i></button>
             <button id="playPauseBtn"><i class="fas fa-play"></i></button>
@@ -37,13 +64,13 @@
                     <div class="song-list">
                         <div class="song-list-left">{{ song.track_number }}</div>
                         <div class="song-list-center">
-                            <li data-src="{{ song.audio_file.url }}" 
-                                songTitle="{{ song.title }}" 
-                                songAlbum="{{ song.group_album }}" 
-                                songArtist="{{ song.group_album.group }}" 
-                                songArt="{{ song.group_album.cover_art.url }}">
+                            <li {% if song.audio_file %}data-src="{{ song.audio_file.url }}"{% endif %}
+                                data-title="{{ song.title }}"
+                                data-album="{{ song.group_album }}"
+                                data-artist="{{ song.group_album.group }}"
+                                {% if song.group_album.cover_art %}data-art="{{ song.group_album.cover_art.url }}"{% endif %}>
                             {{ song.title }}
-                            <a style="color:brown" href="{% url 'music:music-detail' song.pk %}">Song Details</a>
+                            <a class="song-list-detail" style="color:brown" href="{% url 'music:music-detail' song.pk %}">Song Details</a>
                             </li>
                         </div>
                             
@@ -55,9 +82,10 @@
             {% endif %} 
             </div>  
         <div class="music-player-bott">
-            {{ album_song_list.0.group_album.release_date }} <br> {{ album_song_list.0.group_album.duration }}
+            {{ album_detail.release_date }} <br> {{ album_detail.duration }}
         </div>
     </div>
+    {% endwith %}
   </div>
   <div class="business-card-music">
     <section id="video-presentation">
@@ -79,7 +107,7 @@
               {% endif %}
             </tr>
             <tr>
-              <td><a href="https://labmunkzink.com/shop/product/ravens-nest/"><button class="add-to-cart-btn">Buy Now:</button></a></td>
+              <td><a href="/shop/product/ravens-nest/"><button class="add-to-cart-btn">Buy Now:</button></a></td>
               <td></td>
             </tr>
             <tr>

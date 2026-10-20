@@ -29,7 +29,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env.bool('DEBUG', default=False)
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['labmunkz.com', 'www.labmunkz.com', '137.184.125.117', 'localhost', '127.0.0.1'])
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=['http://137.184.125.117:6969', 'http://labmunkz.com', 'http://www.labmunkz.com'])
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=['https://labmunkz.com', 'https://www.labmunkz.com'])
 
 AUTH_USER_MODEL = 'munkz.ArtistProfile'
 
@@ -37,7 +37,8 @@ CORS_ALLOW_ALL_ORIGINS = env.bool('CORS_ALLOW_ALL_ORIGINS', default=False)
 # or specify the allowed origins
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
-    "https://www.labmunkzink.com",
+    "https://labmunkz.com",
+    "https://www.labmunkz.com",
 ]
 
 APP_DIRS: True
@@ -70,7 +71,7 @@ INSTALLED_APPS = [
     'django.contrib.sites',  
 ]
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
+    'munkz.auth_backends.CaseInsensitiveEmailBackend',
 ]
 MIDDLEWARE = [
  #   'corsheaders.middleware.CorsMiddleware',
@@ -82,6 +83,13 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE', default=True)
+CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE', default=True)
+SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=3600)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
+SECURE_HSTS_PRELOAD = env.bool('SECURE_HSTS_PRELOAD', default=False)
+SECURE_REFERRER_POLICY = env('SECURE_REFERRER_POLICY', default='strict-origin-when-cross-origin')
 
 ROOT_URLCONF = 'labmunkznetwork.urls'
 
@@ -111,6 +119,23 @@ WSGI_APPLICATION = 'labmunkznetwork.wsgi.application'
 DATABASES = {
     'default': env.db('DATABASE_URL')
 }
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'labmunkz-default-cache',
+    },
+    'auth_rate_limit': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'auth_rate_limit_cache',
+    },
+}
+
+AUTH_RATE_LIMIT_WINDOW_SECONDS = env.int('AUTH_RATE_LIMIT_WINDOW_SECONDS', default=900)
+AUTH_LOGIN_RATE_LIMIT_EMAIL = env.int('AUTH_LOGIN_RATE_LIMIT_EMAIL', default=5)
+AUTH_LOGIN_RATE_LIMIT_IP = env.int('AUTH_LOGIN_RATE_LIMIT_IP', default=20)
+AUTH_PASSWORD_RESET_RATE_LIMIT_EMAIL = env.int('AUTH_PASSWORD_RESET_RATE_LIMIT_EMAIL', default=3)
+AUTH_PASSWORD_RESET_RATE_LIMIT_IP = env.int('AUTH_PASSWORD_RESET_RATE_LIMIT_IP', default=10)
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
@@ -159,11 +184,11 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
 
-#EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-#EMAIL_HOST = 'smtp.gmail.com'
-#EMAIL_PORT = 587
-#EMAIL_USE_TLS = True
-#MAIL_USE_SSL = False
-#EMAIL_HOST_USER = 'letsreaddad@gmail.com'
-#EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
-#DEFAULT_FROM_EMAIL = 'letsreaddad@gmail.com'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_HOST_USER = 'letsreaddad@gmail.com'
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='webmaster@localhost')

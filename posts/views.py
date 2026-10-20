@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Post, Like
+from django.urls import reverse
+from .models import Post, Like, Share
 
 def post_like(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -33,14 +34,9 @@ def post_detail(request, post_id):
     return render(request, 'posts/post_detail.html', {'post': post})
 
 def post_share(request, post_id):
-    """Share a post"""
+    """Record an authenticated share and send visitors to the public post anchor."""
     post = get_object_or_404(Post, id=post_id)
-    # Example logic: Duplicate the post for the sharing user
-    new_post = Post.objects.create(
-        author=request.user,
-        text=post.text,
-        youtube_url=post.youtube_url,
-        is_public=True
-    )
-    new_post.save()
-    return redirect('posts:post_detail', post_id=new_post.id)
+    if request.user.is_authenticated:
+        Share.objects.create(user=request.user, post=post)
+
+    return redirect(f"{reverse('home:home')}#post-{post.id}")

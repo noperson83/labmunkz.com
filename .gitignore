@@ -50,3 +50,10 @@ logs/
 *.zip
 *.tar
 *.gz
+
+# Private deployment copies and maintenance checkpoints
+.env.*
+!.env.example
+*.server-secret-backup
+*.orig
+/.lovato-refresh-*/

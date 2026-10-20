@@ -1,0 +1,45 @@
+{% extends "home/lovato_apps_base.html" %}
+{% block title %}QuvoRetro Privacy Policy | Lovato Technologies LLC{% endblock %}
+{% block description %}How QuvoRetro for Android and Wear OS handles QR cards, phone/watch synchronization, sharing, and support correspondence.{% endblock %}
+{% block accent %}#ffac91{% endblock %}
+{% block glow %}#e66e5138{% endblock %}
+{% block support_email %}Lovatotechno@gmail.com{% endblock %}
+{% block content %}
+<article class="policy">
+<p><a href="/QuvoRetro/">Back to QuvoRetro</a></p>
+<h1>QuvoRetro Privacy Policy</h1>
+<p>Developer: <strong>Lovato Technologies LLC</strong><br>Effective date: <strong>October 14, 2026</strong><br>Privacy and support contact: <a href="mailto:Lovatotechno@gmail.com">Lovatotechno@gmail.com</a></p>
+<p>This policy describes the Android phone and Wear OS versions of QuvoRetro, including its optional home-screen widget, live wallpaper, and QuvoRetro Clock companion watch face. QuvoRetro creates, stores, displays, and shares QR cards for websites, text, and contact details. You do not need a QuvoRetro account.</p>
+
+<h2>Information you enter and store</h2>
+<p>The app processes the card names, web links, text, and contact details you enter. Contact fields may include a name, company, email address, phone number, and website. The app does not read your device's address book. Card contents are used to create QR codes on your device.</p>
+<p>Cards and preferences are stored in app-private storage. Preferences include favorites, Main QR selection, theme, logo choices, language, and synchronization information. The app does not provide its own online account, cloud backup, advertising, analytics, QR tracking, or QR-generation service. Lovato Technologies LLC does not receive your card library through the app.</p>
+
+<h2>Phone and watch synchronization</h2>
+<p>QuvoRetro sends up to eight favorite cards and your Main QR card from your phone to the matching app on your paired Wear OS watch. Main QR is a separate selection and is sent even when that card is not a favorite. Theme, logo, and language choices also synchronize between the paired apps. The watch stores received cards so it can display them while disconnected.</p>
+<p>Synchronization uses Google's Wear OS Data Layer service. According to <a href="https://developer.android.com/training/wearables/data/overview">Google's Data Layer documentation</a>, it uses encrypted Bluetooth transport when available and automatically routes data through Google Cloud, with end-to-end encryption, when Bluetooth is unavailable. QuvoRetro does not operate a relay server or receive the contents of these transfers. Google provides the underlying connectivity service under its own terms and <a href="https://policies.google.com/privacy">privacy policy</a>.</p>
+
+<h2>Sharing and QR codes</h2>
+<p>Anyone who scans or receives one of your QR codes can read its encoded contents. Choose what you include accordingly. Showing a QR code does not make its contents private or encrypted.</p>
+<p>If you add the home-screen widget, apply the live wallpaper, or select a watch face using QuvoRetro's Main QR complication, your Main QR can be displayed outside the app. The phone supplies its QR image and card title to the Android launcher for the widget and draws them in the live wallpaper. On the watch, the QuvoRetro app supplies a QR image and a description containing the card title to Wear OS and the selected watch face. QuvoRetro Clock uses this complication to display the QR. Anyone who can see these displays may be able to scan the code. You can remove the widget, change the wallpaper, or change the watch face or complication using your device's controls.</p>
+<p>If you choose Share image, the app creates a PNG in its private cache and uses Android's sharing interface to grant the app you choose access to that image. The receiving app and anyone you send it to control their copies. If you choose Copy, the card's encoded text is placed on the system clipboard, where Android's clipboard access rules apply.</p>
+<p>Visiting a website encoded in a QR code is governed by that website's practices; QuvoRetro does not control the destination. Google Play and other platform services operate under their own terms and privacy policies.</p>
+
+<h2>Retention and deletion</h2>
+<p>Saved cards stay in app-private storage until you delete them or remove the app's local data. You can delete cards on the phone. Deleting a card or changing favorites or Main QR sends an updated card list to the watch. Unfavoriting the Main QR card does not remove it from the watch: to keep that card on the phone but exclude it from watch synchronization, choose a different Main QR and unmark the former card as a favorite. A disconnected watch may retain an old copy until synchronization succeeds. Reconnect the devices and verify both the watch app and its QR complication before relying on removal there.</p>
+<p>When you delete the Main QR card, QuvoRetro selects a remaining favorite, or otherwise a remaining saved card, as its replacement. The widget and live wallpaper use the current Main QR, and the watch complication uses the latest card list received by the watch. Check these displays after a change; device-managed display updates may not be immediate. Remove the widget or change the wallpaper, watch face, or complication if you no longer want a QR displayed there.</p>
+<p>Exported or shared QR images and screenshots are separate copies. If you set one of these images as a static wallpaper, that wallpaper is also a separate copy. Editing or deleting the original card does not change or revoke those copies; they may remain until you or their recipients remove or replace them.</p>
+<p>Generated sharing images may remain in the app's cache until Android clears the cache or the app's local data is removed. Clearing local data on one device does not remove copies already sent to another app, person, or disconnected paired device. QuvoRetro is configured to exclude its private storage from Android cloud backup and device-transfer backup. There is no QuvoRetro account or developer-hosted card library for us to delete or restore.</p>
+
+<h2>Security</h2>
+<p>The app uses Android's app-private storage and the platform's encrypted phone/watch transport. Local storage is protected by the device's operating system and your device security settings; QuvoRetro does not add a separate encrypted card vault or app password. Protect access to your devices. Do not put secrets in a QR code you intend to show or share.</p>
+
+<h2>Contacting us</h2>
+<p>For privacy questions or support, email <a href="mailto:Lovatotechno@gmail.com">Lovatotechno@gmail.com</a>. If you contact us, we receive your email address, message, and any attachments you choose to send. We use this information to respond to and follow up on your request. Do not send confidential card contents unless necessary for your request.</p>
+<p>We use Gmail to receive and respond to support email. Google processes the delivery and storage of those messages under its <a href="https://policies.google.com/privacy">privacy policy</a>.</p>
+<p>We keep support correspondence for as long as reasonably needed to resolve and follow up on your request, maintain necessary support records, and meet applicable legal obligations. You can request deletion of your support correspondence by emailing the same address. We may retain information when necessary to comply with legal obligations or resolve an ongoing dispute. This does not give us access to the cards stored on your devices.</p>
+
+<h2>Changes to this policy</h2>
+<p>We will update this policy if QuvoRetro's data practices change and revise the effective date above.</p>
+</article>
+{% endblock %}

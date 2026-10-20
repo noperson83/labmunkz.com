@@ -1,26 +1,44 @@
 {% extends 'home/base.html' %}
+{% load static l10n %}
 
 {% block title %}<title>Merch</title>{% endblock %}
 
 {% block content %}
 <div class="container">
-    <div class="card">
-        <h2 class="shop-header">
-        <div class="categories">
-            <a href="{% url 'shop:shop' %}" class="{% if not category %}active{% endif %}">All Products</a>
+    <div class="shop-toolbar">
+        <nav class="shop-breadcrumbs" aria-label="Product categories">
+            <a href="{% url 'shop:shop' %}"{% if not category %} class="active" aria-current="page"{% endif %}>All Products</a>
             {% for cat in categories %}
-                 - <a href="{% url 'shop:product_list_by_category' cat.slug %}" class="{% if category and category.slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+                <a href="{% url 'shop:product_list_by_category' cat.slug %}"{% if category and category.slug == cat.slug %} class="active" aria-current="page"{% endif %}>{{ cat.name }}</a>
             {% endfor %}
+        </nav>
+        <div class="shop-display-controls" hidden>
+            <label for="shop-sort">Sort</label>
+            <select id="shop-sort" aria-controls="shop-products">
+                <option value="original">Original order</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="name-desc">Name: Z to A</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+            </select>
+            <div class="shop-view-switch" role="group" aria-label="Product view">
+                <button type="button" data-shop-view="grid" aria-label="Grid view" title="Grid view" aria-pressed="true" aria-controls="shop-products"><i class="fas fa-th-large" aria-hidden="true"></i></button>
+                <button type="button" data-shop-view="list" aria-label="List view" title="List view" aria-pressed="false" aria-controls="shop-products"><i class="fas fa-list" aria-hidden="true"></i></button>
+            </div>
         </div>
-        </h2>
     </div>
     <div class="card">
-        <h2 class="shop-header">{% if category %}{{ category.name }}{% else %}All Products{% endif %}</h2>
-        <ul class="product-list">
+        <ul id="shop-products" class="product-list" data-view="grid" aria-label="Products">
             {% for product in products %}
-                <li>
+                <li data-product-name="{{ product.name }}" data-product-price="{{ product.price|default_if_none:0|unlocalize }}">
                     <a href="{% url 'shop:product_detail' product.slug %}">
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        <span class="product-thumbnail">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" decoding="async">
+                            {% else %}
+                                <i class="fas fa-image" aria-hidden="true"></i>
+                            {% endif %}
+                        </span>
                         <h3>{{ product.name }}</h3>
                         {% if product.price %}
                             <p>${{ product.price }}</p>
@@ -30,9 +48,39 @@
                     </a>
                 </li>
             {% empty %}
-                <p>No products available in this category.</p>
+                <li class="product-list-empty">No products available in this category.</li>
             {% endfor %}
         </ul>
+        {% if not category %}
+            <section id="books" class="shop-books-section" aria-labelledby="shop-books-heading">
+                <div class="shop-books-section__heading">
+                    <span class="shop-books-section__eyebrow">Written by Marcus Lovato</span>
+                    <h2 id="shop-books-heading">Books</h2>
+                </div>
+                <ul class="shop-books-list">
+                    <li class="external-product-card">
+                        <a href="https://www.amazon.com/dp/B0FMYWNRG5" target="_blank" rel="noopener noreferrer">
+                            <h3>Play Date: Schedule and Communicate</h3>
+                            <p>Available on Amazon</p>
+                            <span class="external-product-card__button">Buy on Amazon <i class="fas fa-external-link-alt" aria-hidden="true"></i></span>
+                        </a>
+                    </li>
+                    <li class="external-product-card">
+                        <a href="https://www.amazon.com/dp/B0FLX5GSDX" target="_blank" rel="noopener noreferrer">
+                            <h3>The Lost Elements: A Ninja's Journey</h3>
+                            <p>Ninja World EXP 3000 - Book 1 · Available on Amazon</p>
+                            <span class="external-product-card__button">Buy on Amazon <i class="fas fa-external-link-alt" aria-hidden="true"></i></span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+        {% endif %}
+        <h2 class="shop-header shop-header--footer">{% if category %}{{ category.name }}{% else %}All Products{% endif %}</h2>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'home/js/shop-view.js' %}?v=20260926-views-1" defer></script>
 {% endblock %}

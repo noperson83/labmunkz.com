@@ -1,55 +1,430 @@
 {% extends "home/base.html" %}
 {% load static %}
-{% block title %}<title>Artist Registration</title>{% endblock %}
+{% block title %}<title>Lab Munkz Artist Dashboard</title>{% endblock %}
 
 {% block content %}
-<div class="container2">
-    <div class="card-login">
-        <header class="dashboard-header">
-            <h1>Welcome, {{ artist.get_full_name }}</h1>
-            <nav>
-                <a href="{% url 'munkz:artist-detail' user.id %}" class="logout-btn">My Public Profile</a>
-                <a href="{% url 'munkz:artist-edit' artist.id %}" class="logout-btn">Edit Profile</a>
-                <a href="{% url 'music:upload-mp3' %}" class="logout-btn">Upload Music</a>
-                <a href="{% url 'munkz:artist-logout' %}" class="logout-btn">Logout</a>
-            </nav>                
-        </header>
+<section class="artist-dashboard">
+    <header class="dashboard-hero">
+        <div class="dashboard-identity">
+            {% if artist.profile_pic %}
+                <img src="{{ artist.profile_pic.url }}" alt="{{ artist.display_name }}" class="dashboard-avatar">
+            {% else %}
+                <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ artist.display_name }}" class="dashboard-avatar">
+            {% endif %}
+            <div>
+                <span class="eyebrow">Artist Control Room</span>
+                <h1>{{ artist.display_name }}</h1>
+                <p>{{ artist.bio|default:"Build the press kit, post updates, keep the calendar tight, and send people to one clean profile."|truncatewords:28 }}</p>
+            </div>
+        </div>
+        <div class="dashboard-score" aria-label="Profile completion score">
+            <span>{{ profile_completion }}%</span>
+            <small>Exposure kit</small>
+        </div>
+    </header>
 
-        <main class="dashboard-container">
-            <section class="profile-section">
-                <div class="profile-card">
-                    {% if artist.profile_pic %}
-                        <img src="{{ artist.profile_pic.url }}" alt="Profile Picture" class="profile-pic">
-                    {% else %}
-                        <img src="" alt="Profile Picture" class="profile-pic">
-                    {% endif %}
-                    
-                    <h2>{{ artist.get_full_name }}</h2>
-                    <p><strong>Bio:</strong> {{ artist.bio|default:"No bio provided" }}</p>
-                    <p><strong>Website:</strong> <a href="{{ artist.website }}" target="_blank">{{ artist.website }}</a></p>
-                    <p><strong>Phone:</strong> {{ artist.phone_number }}</p>
-                    
-                    <div class="social-links">
-                        {% if artist.facebook_url %} <a href="{{ artist.facebook_url }}" target="_blank"><i class="fab fa-facebook"></i></a> {% endif %}
-                        {% if artist.instagram_url %} <a href="{{ artist.instagram_url }}" target="_blank"><i class="fab fa-instagram"></i></a> {% endif %}
-                        {% if artist.twitter_url %} <a href="{{ artist.twitter_url }}" target="_blank"><i class="fab fa-twitter"></i></a> {% endif %}
-                        {% if artist.youtube_url %} <a href="{{ artist.youtube_url }}" target="_blank"><i class="fab fa-youtube"></i></a> {% endif %}
-                        {% if artist.spotify_url %} <a href="{{ artist.spotify_url }}" target="_blank"><i class="fab fa-spotify"></i></a> {% endif %}
-                    </div>
-                </div>
-            </section>
+    <nav class="dashboard-actions" aria-label="Dashboard actions">
+        <a href="{% url 'munkz:artist-detail' artist.id %}"><i class="fas fa-id-badge"></i> Public Profile</a>
+        <a href="{% url 'munkz:artist-edit' artist.id %}"><i class="fas fa-pen-to-square"></i> Edit Kit</a>
+        <a href="{% url 'music:upload-mp3' %}"><i class="fas fa-cloud-arrow-up"></i> Upload Music</a>
+        <a href="{{ calendar_url }}"><i class="fas fa-calendar-days"></i> Calendar</a>
+        <a href="/todo/"><i class="fas fa-list-check"></i> Tasks</a>
+        <a href="{% url 'munkz:artist-logout' %}"><i class="fas fa-right-from-bracket"></i> Logout</a>
+    </nav>
 
-            <section class="dashboard-widgets">
-                <div class="widget">
-                    <h3>Upcoming Events</h3>
-                    <p>Calendar integration coming soon.</p>
+    <section class="dashboard-metrics" aria-label="Artist performance summary">
+        <div class="metric-tile">
+            <span>{{ post_count }}</span>
+            <p>Posts</p>
+        </div>
+        <div class="metric-tile">
+            <span>{{ total_likes }}</span>
+            <p>Likes</p>
+        </div>
+        <div class="metric-tile">
+            <span>{{ total_comments }}</span>
+            <p>Comments</p>
+        </div>
+        <div class="metric-tile">
+            <span>{{ total_shares }}</span>
+            <p>Shares</p>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <section class="dashboard-panel exposure-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Promotion</span>
+                    <h2>Exposure Kit</h2>
                 </div>
-                <div class="widget">
-                    <h3>Task Management</h3>
-                    <p>Task management features coming soon.</p>
+                <a href="{% url 'munkz:artist-edit' artist.id %}">Update</a>
+            </div>
+            <div class="completion-bar" aria-label="Profile completion">
+                <span style="width: {{ profile_completion }}%"></span>
+            </div>
+            <dl class="data-list">
+                <div><dt>Public URL</dt><dd><a href="{{ public_profile_url }}">{{ public_profile_url }}</a></dd></div>
+                <div><dt>Stage name</dt><dd>{{ artist.stage_name|default:"Not set" }}</dd></div>
+                <div><dt>Website</dt><dd>{% if artist.website %}<a href="{{ artist.website }}" target="_blank" rel="noopener">{{ artist.website }}</a>{% else %}Not set{% endif %}</dd></div>
+                <div><dt>Contact</dt><dd>{{ artist.email }}{% if artist.phone_number %}<br>{{ artist.phone_number }}{% endif %}</dd></div>
+            </dl>
+            <div class="social-row" aria-label="Social links">
+                {% if artist.facebook_url %}<a href="{{ artist.facebook_url }}" target="_blank" rel="noopener"><i class="fab fa-facebook"></i></a>{% endif %}
+                {% if artist.instagram_url %}<a href="{{ artist.instagram_url }}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a>{% endif %}
+                {% if artist.twitter_url %}<a href="{{ artist.twitter_url }}" target="_blank" rel="noopener"><i class="fab fa-twitter"></i></a>{% endif %}
+                {% if artist.youtube_url %}<a href="{{ artist.youtube_url }}" target="_blank" rel="noopener"><i class="fab fa-youtube"></i></a>{% endif %}
+                {% if artist.spotify_url %}<a href="{{ artist.spotify_url }}" target="_blank" rel="noopener"><i class="fab fa-spotify"></i></a>{% endif %}
+            </div>
+            {% if missing_profile_items %}
+                <div class="missing-list">
+                    <strong>Next best updates</strong>
+                    {% for item in missing_profile_items %}
+                        <span>{{ item }}</span>
+                    {% endfor %}
                 </div>
-            </section>
-        </main>
+            {% endif %}
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Organization</span>
+                    <h2>Calendar</h2>
+                </div>
+                <a href="{{ calendar_create_url }}">Add Event</a>
+            </div>
+            <p class="panel-note">Personal calendar: <a href="{{ calendar_url }}">{{ personal_calendar.name }}</a></p>
+            <div class="event-list">
+                {% for event in upcoming_events %}
+                    <a href="{{ event.get_absolute_url }}" class="event-row">
+                        <span>{{ event.start|date:"M d" }}</span>
+                        <div>
+                            <strong>{{ event.title }}</strong>
+                            <small>{{ event.start|date:"g:i A" }}{% if event.visibility %} · {{ event.visibility|title }}{% endif %}</small>
+                        </div>
+                    </a>
+                {% empty %}
+                    <p class="empty-dashboard">No upcoming events yet. Add rehearsals, releases, shows, meetings, and promo deadlines.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Output</span>
+                    <h2>Recent Posts</h2>
+                </div>
+                <a href="/">View Feed</a>
+            </div>
+            <div class="recent-posts">
+                {% for post in recent_posts %}
+                    <article>
+                        <p>{{ post.text|default:"Media post"|truncatewords:22 }}</p>
+                        <small>{{ post.created_at|date:"M d, Y" }} · {{ post.likes.count }} likes · {{ post.comments.count }} comments</small>
+                    </article>
+                {% empty %}
+                    <p class="empty-dashboard">No posts yet. Use the feed to publish updates, videos, songs, and announcements.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Operations</span>
+                    <h2>Work Flow</h2>
+                </div>
+                <a href="/timecard/">Timecard</a>
+            </div>
+            <div class="ops-grid">
+                <div><strong>{{ artist.total_hours_logged }}</strong><span>Total hours</span></div>
+                <div><strong>{% if artist.has_calendar_access %}On{% else %}Off{% endif %}</strong><span>Calendar</span></div>
+                <div><strong>{% if artist.has_task_management %}On{% else %}Off{% endif %}</strong><span>Tasks</span></div>
+                <div><strong>{% if artist.show_public_events %}Public{% else %}Private{% endif %}</strong><span>Events</span></div>
+            </div>
+            <div class="tool-links">
+                <a href="/todo/">Task Board</a>
+                <a href="/timecard/">Timecard</a>
+                <a href="{{ calendar_url }}">Calendar View</a>
+            </div>
+        </section>
     </div>
-</div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.artist-dashboard {
+    width: min(100% - 32px, 1180px);
+    margin: 2rem auto 3rem;
+    color: #241b17;
+}
+
+.dashboard-hero,
+.dashboard-panel,
+.metric-tile,
+.dashboard-actions {
+    border: 1px solid rgba(123, 39, 39, 0.18);
+    border-radius: 8px;
+    background: rgba(255, 247, 232, 0.94);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
+.dashboard-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.35rem;
+}
+
+.dashboard-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.dashboard-avatar {
+    width: 86px;
+    height: 86px;
+    border: 3px solid #8e2e2e;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.dashboard-hero h1,
+.dashboard-panel h2 {
+    margin: 0;
+    color: #7b2727;
+}
+
+.dashboard-hero p {
+    max-width: 720px;
+    margin: 0.4rem 0 0;
+}
+
+.dashboard-score {
+    display: grid;
+    place-items: center;
+    min-width: 112px;
+    min-height: 112px;
+    border-radius: 50%;
+    background: #241b17;
+    color: #fff7e8;
+}
+
+.dashboard-score span {
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.dashboard-score small {
+    color: #d9a75f;
+}
+
+.dashboard-actions,
+.dashboard-metrics,
+.dashboard-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.dashboard-actions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 0.75rem;
+}
+
+.dashboard-actions a,
+.tool-links a,
+.panel-heading a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.55rem 0.7rem;
+    border-radius: 6px;
+    background: #7b2727;
+    color: #fff7e8;
+    font-weight: 700;
+}
+
+.dashboard-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metric-tile {
+    padding: 1rem;
+}
+
+.metric-tile span {
+    display: block;
+    color: #0b6f69;
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.metric-tile p {
+    margin: 0.2rem 0 0;
+}
+
+.dashboard-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+}
+
+.dashboard-panel {
+    padding: 1rem;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+}
+
+.completion-bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(36, 27, 23, 0.16);
+}
+
+.completion-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #0b6f69, #d9a75f);
+}
+
+.data-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.data-list div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.data-list dt {
+    color: rgba(36, 27, 23, 0.62);
+}
+
+.data-list dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.social-row,
+.tool-links,
+.missing-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.social-row a {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #241b17;
+    color: #fff7e8;
+}
+
+.missing-list {
+    margin-top: 1rem;
+}
+
+.missing-list strong {
+    width: 100%;
+}
+
+.missing-list span {
+    padding: 0.35rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(217, 167, 95, 0.22);
+}
+
+.event-list,
+.recent-posts,
+.ops-grid {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.event-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.7rem;
+    border-radius: 8px;
+    background: rgba(36, 27, 23, 0.06);
+    color: #241b17;
+}
+
+.event-row span {
+    color: #0b6f69;
+    font-weight: 800;
+}
+
+.event-row small,
+.recent-posts small,
+.panel-note {
+    color: rgba(36, 27, 23, 0.62);
+}
+
+.recent-posts article {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(36, 27, 23, 0.12);
+}
+
+.recent-posts p {
+    margin: 0 0 0.25rem;
+}
+
+.ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ops-grid div {
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: rgba(11, 111, 105, 0.1);
+}
+
+.ops-grid strong,
+.ops-grid span {
+    display: block;
+}
+
+.empty-dashboard {
+    margin: 0;
+    color: rgba(36, 27, 23, 0.68);
+}
+
+@media (max-width: 980px) {
+    .dashboard-hero,
+    .dashboard-identity {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-actions,
+    .dashboard-metrics,
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 {% endblock %}

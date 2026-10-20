@@ -1,283 +1,617 @@
 {% extends "home/base.html" %}
+{% load static youtube_embed %}
 
-{% block title %}<title>Artist Profile</title>{% endblock %}
+{% block title %}
+<title>{{ artist.display_name }} - Lab Munkz</title>
+<meta name="description" content="{{ artist.bio|default:'Lab Munkz artist profile, music, events, and posts.'|truncatechars:150 }}">
+{% endblock %}
 
 {% block content %}
-
-<div class="container">
-    <div class="card">
-        <!-- Profile Banner -->
-        <div class="profile-banner" style="background-image: url('{{ artist.cover_photo.url }}');">
-            <div class="profile-pic-container">
-                <img src="{{ artist.profile_pic.url }}" alt="{{ artist.display_name }}">
+<div class="artist-profile">
+    <section class="artist-hero" style="--hero-image: url('{% if artist.cover_photo %}{{ artist.cover_photo.url }}{% elif artist_group and artist_group.background_image %}{{ artist_group.background_image.url }}{% else %}{% static 'home/images/tile.jpg' %}{% endif %}');">
+        <div class="artist-hero__media">
+            {% if artist.profile_pic %}
+                <img src="{{ artist.profile_pic.url }}" alt="{{ artist.display_name }}" loading="lazy">
+            {% elif artist_group and artist_group.button %}
+                <img src="{{ artist_group.button.url }}" alt="{{ artist.display_name }}" loading="lazy">
+            {% else %}
+                <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ artist.display_name }}" loading="lazy">
+            {% endif %}
+        </div>
+        <div class="artist-hero__content">
+            <p class="eyebrow">{% if artist_group %}{{ artist_group.group_name }}{% else %}Lab Munkz Network{% endif %}</p>
+            <h1>{{ artist.display_name }}</h1>
+            <p class="artist-bio">
+                {% if artist.bio %}
+                    {{ artist.bio }}
+                {% elif artist_group and artist_group.summary %}
+                    {{ artist_group.summary }}
+                {% else %}
+                    Music, posts, live dates, and catalog drops from the Lab Munkz Network.
+                {% endif %}
+            </p>
+            <div class="artist-socials" aria-label="Artist links">
+                {% if artist.website %}<a href="{{ artist.website }}" target="_blank" rel="noopener"><i class="fas fa-link"></i><span>Website</span></a>{% endif %}
+                {% if artist.instagram_url %}<a href="{{ artist.instagram_url }}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i><span>Instagram</span></a>{% endif %}
+                {% if artist.facebook_url %}<a href="{{ artist.facebook_url }}" target="_blank" rel="noopener"><i class="fab fa-facebook"></i><span>Facebook</span></a>{% endif %}
+                {% if artist.youtube_url %}<a href="{{ artist.youtube_url }}" target="_blank" rel="noopener"><i class="fab fa-youtube"></i><span>YouTube</span></a>{% endif %}
+                {% if artist.spotify_url %}<a href="{{ artist.spotify_url }}" target="_blank" rel="noopener"><i class="fab fa-spotify"></i><span>Spotify</span></a>{% endif %}
+                {% if artist_group and artist_group.group_url %}<a href="{{ artist_group.group_url }}" target="_blank" rel="noopener"><i class="fas fa-record-vinyl"></i><span>Group site</span></a>{% endif %}
             </div>
         </div>
-
-        <!-- Profile Info -->
-        <div class="profile-info">
-            <h1 class="artist-name">{{ artist.stage_name|default:artist.first_name }}</h1>
-            <p class="bio">{{ artist.bio }}Thank you for taking the time to consider LabMunkzInk for these opportunities. We are excited about the possibility of working together and bringing our music to new listeners.</p>
-
-            <!-- Social & Contact Links -->
-            <div class="social-links">
-                {% if artist.website %} <a href="{{ artist.website }}" target="_blank">🌐 Website</a> {% endif %}
-                {% if artist.instagram_url %} <a href="{{ artist.instagram_url }}" target="_blank">📸 Instagram</a> {% endif %}
-                {% if artist.twitter_url %} <a href="{{ artist.twitter_url }}" target="_blank">🐦 Twitter</a> {% endif %}
-                {% if artist.spotify_url %} <a href="{{ artist.spotify_url }}" target="_blank">🎵 Spotify</a> {% endif %}
-                {% if artist.youtube_url %} <a href="{{ artist.youtube_url }}" target="_blank">▶️ YouTube</a> {% endif %}
-            </div>
+        <div class="artist-stats" aria-label="Profile stats">
+            <div><strong>{{ stats.albums }}</strong><span>Albums</span></div>
+            <div><strong>{{ stats.tracks }}</strong><span>Tracks</span></div>
+            <div><strong>{{ stats.events }}</strong><span>Events</span></div>
         </div>
+    </section>
 
-        <!-- Tabs for Sections -->
-        <div class="profile-tabs">
-            <button class="tab-link active" onclick="openTab(event, 'music')">🎵 Music</button>
-            <button class="tab-link" onclick="openTab(event, 'gallery')">📸 Gallery</button>
-            <button class="tab-link" onclick="openTab(event, 'shows')">🎤 Shows</button>
-            <button class="tab-link" onclick="openTab(event, 'posts')">📝 Posts</button>
+    <section class="artist-section artist-section--split">
+        <div>
+            <p class="section-kicker">Catalog</p>
+            <h2>Music Library</h2>
         </div>
+        {% if artist_group %}
+            <a class="section-action" href="{% url 'group:group-detail' artist_group.id %}">Open group page</a>
+        {% elif groups %}
+            <a class="section-action" href="{% url 'group:group' %}">Open groups</a>
+        {% endif %}
+    </section>
 
-        <!-- Music Section -->
-        <div id="music" class="tab-content active">
-            <h2>Latest Tracks</h2>
-            <audio controls>
-                <source src="{{ latest_track.url }}" type="audio/mpeg">
-                Your browser does not support the audio tag.
-            </audio>
-        </div>
-
-        <!-- Gallery Section -->
-        <div id="gallery" class="tab-content">
-            <h2>Photo Gallery</h2>
-            <div class="photo-grid">
-                {% for photo in artist.photos.all %}
-                <img src="{{ photo.url }}" alt="Gallery Image">
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Shows Section -->
-        <div id="shows" class="tab-content">
-            <h2>Upcoming Shows</h2>
-            <iframe src="/schedule/calendar/compact_month/{{ artist.display_name|lower }}" class="mini-calendar"></iframe>
-        </div>
-
-        <!-- Posts Section -->
-        <div id="posts" class="tab-content">
-            <h2>Recent Activity</h2>
-            <div class="main-content">
-                {% for post in posts %}
-                <div class="post">
-                    <div class="post-header">
-                        <a href="{% url 'munkz:artist-detail' post.author.id %}"><img src="{{ post.author.profile_pic.url }}" alt="{{ post.author.display_name }}" class="profile-pic"></a>
-                        <div class="post-info">
-                            <a href="{% url 'munkz:artist-detail' post.author.id %}"><div class="post-author">{{ post.author.display_name }}</div></a>
-                            <span class="post-date">{{ post.created_at|date:"M d, Y H:i" }}</span>
-                        </div>
-                        {% if post.text %}
-                            {% with words=post.text.split %}
-                                {% if words|length > 10 %}
-                                    <p class="post-text">
-                                        {{ post.text|truncatewords:10 }} 
-                                    </p></div>
-                                    <div class="expandable" id="expandSection">   
-                                        <p class="post-text">{{ words|slice:"10:"|join:" " }}</p>
-                                    </div>
-                                    <span class="see-more" onclick="toggleExpand()">See More...</span>
-                                {% else %}
-                                    <p class="post-text">{{ post.text }}</p></div>
-                                {% endif %}
-                            {% endwith %}
-                        {% endif %}
-                    
-    
-                    {% if post.youtube_url %}
-                    <div class="post-media">
-                        <iframe width="100%" height="315" src="https://www.youtube.com/embed/{{ post.youtube_url|slice:'-11:' }}" frameborder="0" allowfullscreen></iframe>
-                    </div>
-                    {% endif %}
-            
-                    {% if post.images.all %}
-                    <div class="post-gallery">
-                        {% for image in post.images.all %}
-                        <img src="{{ image.image.url }}" alt="Post Image">
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-            
-                    {% if post.video %}
-                    <video controls>
-                        <source src="{{ post.video.video.url }}" type="video/mp4">
-                        Your browser does not support the video tag.
-                    </video>
-                    {% endif %}
-            
-                    {% if post.audio %}
-                    <audio controls>
-                        <source src="{{ post.audio.audio.url }}" type="audio/mpeg">
-                        Your browser does not support the audio tag.
-                    </audio>
-                    {% endif %}
-            
-                    <div class="post-actions">
-                        <a href="{% url 'posts:post_like' post.id %}" class="like-btn">❤️ {{ post.likes.count }}</a>
-                        <a href="" class="comment-btn">💬 {{ post.comments.count }}</a>
-                        <a href="{% url 'posts:post_share' post.id %}" class="share-btn">🔄 Share</a>
-                    </div>
+    {% if featured_tracks %}
+    <section class="track-strip">
+        {% for track in featured_tracks %}
+        <article class="track-row">
+            <div class="track-row__info">
+                <span>{{ track.track_number }}</span>
+                <div>
+                    <h3>{{ track.title }}</h3>
+                    <p>{{ track.group_album.title }}{% if track.group_album.group %} - {{ track.group_album.group.group_name }}{% endif %}</p>
                 </div>
+            </div>
+            {% if track.audio_file %}
+            <audio controls preload="none">
+                <source src="{{ track.audio_file.url }}" type="audio/mpeg">
+            </audio>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if albums %}
+    <section class="album-grid" aria-label="Albums">
+        {% for album in albums %}
+        <article class="album-tile">
+            <a href="{% url 'group:album-detail' album.id %}" class="album-tile__art">
+                {% if album.cover_art %}
+                    <img src="{{ album.cover_art.url }}" alt="{{ album.title }} cover" loading="lazy">
+                {% else %}
+                    <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ album.title }} cover" loading="lazy">
+                {% endif %}
+            </a>
+            <div class="album-tile__body">
+                <p>{{ album.release_date|date:"Y" }}{% if album.total_tracks %} / {{ album.total_tracks }} tracks{% endif %}</p>
+                <h3><a href="{% url 'group:album-detail' album.id %}">{{ album.title }}</a></h3>
+                {% if album.description %}<span>{{ album.description }}</span>{% endif %}
+                <div class="album-links">
+                    {% if album.spotify_link %}<a href="{{ album.spotify_link }}" target="_blank" rel="noopener">Spotify</a>{% endif %}
+                    {% if album.apple_music_link %}<a href="{{ album.apple_music_link }}" target="_blank" rel="noopener">Apple Music</a>{% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="artist-grid">
+        <div class="artist-panel">
+            <div class="panel-heading">
+                <p class="section-kicker">Dates</p>
+                <h2>Shows and Events</h2>
+            </div>
+            {% if upcoming_events %}
+                <h3 class="subhead">Upcoming</h3>
+                <div class="event-list">
+                    {% for event in upcoming_events %}
+                    <a href="{{ event.get_absolute_url }}" class="event-row">
+                        <time>{{ event.start|date:"M d, Y" }}</time>
+                        <span>{{ event.title }}</span>
+                        <em>{{ event.text|default:event.description }}</em>
+                    </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <h3 class="subhead">Past</h3>
+            <div class="event-list">
+                {% for event in past_events %}
+                <a href="{{ event.get_absolute_url }}" class="event-row">
+                    <time>{{ event.start|date:"M d, Y" }}</time>
+                    <span>{{ event.title }}</span>
+                    <em>{{ event.text|default:event.description }}</em>
+                </a>
                 {% empty %}
-                <p>No posts yet. Be the first to post!</p>
+                <p class="empty-state">No public events loaded yet.</p>
                 {% endfor %}
             </div>
         </div>
-    </div>
+
+        <div class="artist-panel">
+            <div class="panel-heading">
+                <p class="section-kicker">Roster</p>
+                <h2>{% if artist_group %}Members{% else %}Featured Groups{% endif %}</h2>
+            </div>
+            <div class="member-list">
+                {% if artist_group %}
+                    {% for member in group_members %}
+                    <a class="member-row" href="{% url 'munkz:artist-detail' member.id %}">
+                        {% if member.profile_pic %}
+                            <img src="{{ member.profile_pic.url }}" alt="{{ member.display_name }}" loading="lazy">
+                        {% else %}
+                            <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ member.display_name }}" loading="lazy">
+                        {% endif %}
+                        <span>{{ member.display_name }}</span>
+                    </a>
+                    {% empty %}
+                    <p class="empty-state">No members loaded yet.</p>
+                    {% endfor %}
+                {% else %}
+                    {% for group in groups %}
+                    <a class="member-row" href="{% url 'group:group-detail' group.id %}">
+                        {% if group.button %}
+                            <img src="{{ group.button.url }}" alt="{{ group.group_name }}" loading="lazy">
+                        {% else %}
+                            <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ group.group_name }}" loading="lazy">
+                        {% endif %}
+                        <span>{{ group.group_name }}</span>
+                    </a>
+                    {% empty %}
+                    <p class="empty-state">No groups loaded yet.</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="artist-section">
+        <p class="section-kicker">Updates</p>
+        <h2>Posts</h2>
+    </section>
+
+    <section class="artist-posts">
+        {% for post in posts %}
+        <article class="artist-post" id="post-{{ post.id }}">
+            <header>
+                {% if post.author.profile_pic %}
+                    <img src="{{ post.author.profile_pic.url }}" alt="{{ post.author.display_name }}" loading="lazy">
+                {% else %}
+                    <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ post.author.display_name }}" loading="lazy">
+                {% endif %}
+                <div>
+                    <strong>{{ post.author.display_name }}</strong>
+                    <time>{{ post.created_at|date:"M d, Y H:i" }}</time>
+                </div>
+            </header>
+            {% if post.text %}<p>{{ post.text|linebreaksbr }}</p>{% endif %}
+            {% if post.youtube_url %}
+                {% youtube_embed_url post.youtube_url as youtube_embed_src %}
+                {% if youtube_embed_src %}
+                    <div class="post-media">
+                        <iframe width="100%" height="315" src="{{ youtube_embed_src }}" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    </div>
+                {% else %}
+                    <a href="{{ post.youtube_url }}" target="_blank" rel="noopener">Watch video</a>
+                {% endif %}
+            {% endif %}
+            {% if post.images.all %}
+            <div class="post-gallery">
+                {% for image in post.images.all %}
+                <img src="{{ image.image.url }}" alt="Post image" loading="lazy">
+                {% endfor %}
+            </div>
+            {% endif %}
+            <footer class="post-actions">
+                <a href="{% url 'posts:post_like' post.id %}" class="like-btn"><i class="fas fa-heart"></i> {{ post.likes.count }}</a>
+                <a href="" class="comment-btn"><i class="fas fa-comment"></i> {{ post.comments.count }}</a>
+                <a href="{% url 'posts:post_share' post.id %}" class="share-btn" data-share-url="{{ request.scheme }}://{{ request.get_host }}{% url 'home:home' %}#post-{{ post.id }}" data-share-title="Lab Munkz Network" data-share-text="{{ post.author.display_name }} on Lab Munkz"><i class="fas fa-share"></i> Share</a>
+            </footer>
+        </article>
+        {% empty %}
+        <p class="empty-state">No public posts loaded yet.</p>
+        {% endfor %}
+    </section>
 </div>
+{% endblock %}
 
-<script>
-    function openTab(evt, tabName) {
-        var i, tabcontent, tablinks;
-        tabcontent = document.getElementsByClassName("tab-content");
-        for (i = 0; i < tabcontent.length; i++) {
-            tabcontent[i].style.display = "none";
-        }
-        tablinks = document.getElementsByClassName("tab-link");
-        for (i = 0; i < tablinks.length; i++) {
-            tablinks[i].classList.remove("active");
-        }
-        document.getElementById(tabName).style.display = "block";
-        evt.currentTarget.classList.add("active");
-    }
-</script>
-
-
-
-
+{% block extra_js %}
+<script src="{% static 'home/js/post-actions.js' %}"></script>
 {% endblock %}
 
 {% block extra_css %}
-<style>/* Profile Container */
-.profile-container {
-    max-width: 900px;
-    margin: 20px auto;
-    padding: 10px;
-    text-align: center;
+<style>
+.artist-profile {
+    color: #1d1713;
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px 18px 60px;
 }
 
-/* Profile Banner */
-.profile-banner {
-    width: 100%;
-    height: 250px;
-    background-size: cover;
-    background-position: center;
+.artist-hero {
     position: relative;
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr) 260px;
+    gap: 24px;
+    align-items: end;
+    min-height: 390px;
+    padding: 28px;
+    overflow: hidden;
+    background:
+        linear-gradient(105deg, rgba(10, 10, 10, 0.84), rgba(57, 32, 21, 0.6), rgba(12, 63, 69, 0.42)),
+        var(--hero-image) center/cover;
+    border: 1px solid rgba(255,255,255,0.24);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
 }
 
-/* Profile Picture */
-.profile-pic-container {
-    position: absolute;
-    bottom: -50px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 5px solid white;
+.artist-hero__media {
+    width: 210px;
+    aspect-ratio: 1;
+    background: #f6efe2;
+    border: 4px solid rgba(246,239,226,0.92);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.4);
 }
-.profile-pic-container img {
+
+.artist-hero__media img,
+.album-tile__art img,
+.member-row img,
+.artist-post header img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-
-/* Artist Info */
-.artist-name {
-    margin-top: 60px;
-    font-size: 28px;
-}
-.bio {
-    font-size: 16px;
-    color: #666;
-    margin-top: 5px;
-}
-
-/* Social Links */
-.social-links {
-    margin-top: 10px;
-}
-.social-links a {
-    text-decoration: none;
-    margin: 5px;
-    padding: 8px 12px;
-    background: #222;
-    color: white;
-    border-radius: 5px;
-    display: inline-block;
-}
-
-/* Tabs */
-.profile-tabs {
-    margin-top: 20px;
-}
-.tab-link {
-    background: #eee;
-    border: none;
-    padding: 10px 20px;
-    cursor: pointer;
-    margin: 5px;
-}
-.tab-link.active {
-    background: #333;
-    color: white;
-}
-
-/* Tab Content */
-.tab-content {
-    display: none;
-    padding: 20px;
-    background: #f8f8f8;
-    border-radius: 5px;
-}
-.tab-content.active {
     display: block;
 }
 
-/* Photo Grid */
-.photo-grid {
+.artist-hero__content {
+    color: #fff8eb;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.6);
+}
+
+.eyebrow,
+.section-kicker {
+    margin: 0 0 7px;
+    color: #d99a3b;
+    font-size: 0.83rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.artist-hero h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 6vw, 5.2rem);
+    line-height: 0.94;
+    letter-spacing: 0;
+}
+
+.artist-bio {
+    max-width: 720px;
+    margin: 18px 0 0;
+    color: #fff3df;
+    font-size: 1.08rem;
+    line-height: 1.55;
+}
+
+.artist-socials,
+.album-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.artist-socials a,
+.section-action,
+.album-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 9px 12px;
+    color: #fff7e8;
+    background: rgba(127, 35, 37, 0.86);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-weight: 700;
+}
+
+.artist-socials a:hover,
+.section-action:hover,
+.album-links a:hover {
+    background: #0f5860;
+}
+
+.artist-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 10px;
 }
-.photo-grid img {
+
+.artist-stats div {
+    padding: 15px;
+    background: rgba(255, 248, 235, 0.93);
+    border-left: 5px solid #0f5860;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.24);
+}
+
+.artist-stats strong {
+    display: block;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.artist-stats span {
+    color: #6a5243;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.artist-section,
+.artist-section--split,
+.panel-heading {
+    margin-top: 34px;
+}
+
+.artist-section--split {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+}
+
+.artist-section h2,
+.panel-heading h2 {
+    margin: 0;
+    color: #fff8eb;
+    font-size: 2rem;
+    text-shadow: 0 2px 9px rgba(0,0,0,0.65);
+}
+
+.track-strip {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.track-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+    gap: 18px;
+    align-items: center;
+    padding: 14px;
+    background: #fff8eb;
+    border: 1px solid rgba(83,50,25,0.18);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+}
+
+.track-row__info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.track-row__info > span {
+    width: 44px;
+    min-width: 44px;
+    color: #fff8eb;
+    background: #243f40;
+    padding: 8px 7px;
+    text-align: center;
+    font-weight: 800;
+}
+
+.track-row h3,
+.album-tile h3,
+.event-row span {
+    margin: 0;
+    color: #261a14;
+    font-size: 1.04rem;
+}
+
+.track-row p,
+.album-tile p,
+.album-tile span,
+.event-row em,
+.artist-post time {
+    margin: 4px 0 0;
+    color: #705848;
+    font-style: normal;
+    line-height: 1.4;
+}
+
+.track-row audio {
     width: 100%;
-    height: auto;
-    border-radius: 5px;
 }
 
-/* Mini Calendar */
-.mini-calendar {
-    width: 100%;
-    height: 250px;
-    border: none;
+.album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
 }
 
-/* Responsive */
-@media screen and (max-width: 600px) {
-    .profile-banner {
-        height: 180px;
+.album-tile,
+.artist-panel,
+.artist-post {
+    background: #fff8eb;
+    border: 1px solid rgba(83,50,25,0.18);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+}
+
+.album-tile__art {
+    display: block;
+    aspect-ratio: 1;
+    background: #1d1713;
+}
+
+.album-tile__body {
+    padding: 15px;
+}
+
+.album-tile h3 a {
+    color: #261a14;
+}
+
+.artist-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.artist-panel {
+    padding: 18px;
+}
+
+.artist-panel .panel-heading {
+    margin-top: 0;
+}
+
+.artist-panel .panel-heading h2 {
+    color: #261a14;
+    text-shadow: none;
+}
+
+.subhead {
+    margin: 18px 0 8px;
+    color: #7f2325;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0;
+}
+
+.event-list,
+.member-list,
+.artist-posts {
+    display: grid;
+    gap: 10px;
+}
+
+.event-row,
+.member-row {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    color: #261a14;
+    background: rgba(246, 239, 226, 0.75);
+    border: 1px solid rgba(83,50,25,0.15);
+}
+
+.event-row:hover,
+.member-row:hover {
+    background: rgba(15, 88, 96, 0.1);
+}
+
+.event-row time {
+    color: #7f2325;
+    font-weight: 800;
+}
+
+.member-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+}
+
+.member-row img,
+.artist-post header img {
+    aspect-ratio: 1;
+    background: #eee0cf;
+}
+
+.member-row span {
+    color: #261a14;
+    font-weight: 800;
+}
+
+.artist-posts {
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    margin-top: 16px;
+}
+
+.artist-post {
+    padding: 18px;
+    align-self: start;
+}
+
+.artist-post header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.artist-post header img {
+    width: 54px;
+    height: 54px;
+}
+
+.artist-post p {
+    color: #2c211a;
+    line-height: 1.55;
+}
+
+.artist-post .post-actions {
+    margin-top: 14px;
+}
+
+.empty-state {
+    color: #6a5243;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .artist-hero,
+    .track-row,
+    .artist-grid {
+        grid-template-columns: 1fr;
     }
-    .profile-pic-container {
-        width: 90px;
-        height: 90px;
-        bottom: -40px;
+
+    .artist-hero {
+        min-height: 0;
     }
-    .artist-name {
-        font-size: 22px;
+
+    .artist-hero__media {
+        width: 160px;
     }
-    .tab-link {
-        padding: 8px;
-        font-size: 14px;
+
+    .artist-stats {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
+@media (max-width: 620px) {
+    .artist-profile {
+        padding: 14px 10px 44px;
+    }
+
+    .artist-hero {
+        padding: 18px;
+        gap: 18px;
+    }
+
+    .artist-section--split {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .artist-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .track-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .artist-posts {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 {% endblock %}

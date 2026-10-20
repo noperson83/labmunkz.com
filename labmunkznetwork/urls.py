@@ -5,6 +5,7 @@ from django.urls import include, path
 from django.contrib.staticfiles.urls import static
 from django.conf import settings
 from django.urls import re_path as url
+from labmunkznetwork.auth_views import RateLimitedLoginView, RateLimitedPasswordResetView
 
 admin.site.site_header = "Labmunkz Network"
 admin.site.index_title = "Database administration configuration."
@@ -33,6 +34,21 @@ urlpatterns = [
 ]
 #Add Django site authentication urls (for login, logout, password management)
 urlpatterns += [
+    path('accounts/login/', RateLimitedLoginView.as_view(), name='login'),
+    path(
+        'accounts/password_reset/',
+        RateLimitedPasswordResetView.as_view(
+            email_template_name='registration/password_reset_email.txt',
+            html_email_template_name='registration/password_reset_email.html',
+            subject_template_name='registration/password_reset_subject.txt',
+            extra_email_context={
+                'domain': 'labmunkz.com',
+                'protocol': 'https',
+                'site_name': 'LabMunkz',
+            },
+        ),
+        name='password_reset',
+    ),
     path('accounts/', include('django.contrib.auth.urls')),
 ]
 

@@ -1,208 +1,598 @@
-// Get elements
 const audioPlayer = document.getElementById('audioPlayer');
-const playPauseBtn = document.getElementById('playPauseBtn');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
 const playlist = document.getElementById('playlist');
-const playlistItems = [...playlist.getElementsByTagName('li')];
-const seekBar = document.getElementById('seekBar');
-const volumeBar = document.getElementById('volumeBar');
-const currentTime = document.getElementById('currentTime');
-const duration = document.getElementById('duration');
-const songTitle = document.getElementById('songTitle');
-const songTitle2 = document.getElementById('songTitle2');
-const songAlbum = document.getElementById('songAlbum');
-const songArtist = document.getElementById('songArtist');
-const songArt = document.getElementById('songArt');
-const imageBack = document.querySelector('.image-back');
-const searchInput = document.getElementById('searchInput');
 
-let currentRotation = 0;
-let isSpinning = false;
-let animationFrameId;
-let currentTrack = 0;
+if (audioPlayer && playlist) {
+  const playPauseBtn = document.getElementById('legacyPlayPauseBtn');
+  const startStopBtn = document.getElementById('legacyStartStopBtn');
+  const prevBtn = document.getElementById('legacyPrevBtn');
+  const nextBtn = document.getElementById('legacyNextBtn');
+  const seekBar = document.getElementById('seekBar');
+  const volumeBar = document.getElementById('volumeBar');
+  const cassetteVolumeBar = document.getElementById('cassetteVolumeBar');
+  const channelBAudio = document.getElementById('channelBAudio');
+  const channelATitle = document.getElementById('channelATitle');
+  const channelBTitle = document.getElementById('channelBTitle');
+  const channelALevel = document.getElementById('channelALevel');
+  const channelBLevel = document.getElementById('channelBLevel');
+  const channelAGain = document.getElementById('channelAGain');
+  const channelBGain = document.getElementById('channelBGain');
+  const crossfader = document.getElementById('crossfader');
+  const mixerSongTitle = document.getElementById('mixerSongTitle');
+  const midiOctaveValue = document.getElementById('midiOctaveValue');
+  const midiOctaveDown = document.getElementById('midiOctaveDown');
+  const midiOctaveUp = document.getElementById('midiOctaveUp');
+  const midiDeviceConnect = document.getElementById('midiDeviceConnect');
+  const midiDeviceStatus = document.getElementById('midiDeviceStatus');
+  const midiPads = [...document.querySelectorAll('[data-drum]')];
+  const mixerMeters = [...document.querySelectorAll('.mixer-meter')];
+  const channelBPlayBtn = document.getElementById('channelBPlayBtn');
+  const channelBPrevBtn = document.getElementById('channelBPrevBtn');
+  const channelBNextBtn = document.getElementById('channelBNextBtn');
+  const channelAStopBtn = document.getElementById('channelAStopBtn');
+  const channelBStopBtn = document.getElementById('channelBStopBtn');
+  const currentTime = document.getElementById('currentTime');
+  const duration = document.getElementById('duration');
+  const songTitle = document.getElementById('songTitle');
+  const songTitle2 = document.getElementById('songTitle2');
+  const songAlbum = document.getElementById('songAlbum');
+  const songArtist = document.getElementById('songArtist');
+  const searchInput = document.getElementById('searchInput');
+  const songArts = [...document.querySelectorAll('.song-art')];
+  const playlistItems = [...playlist.querySelectorAll('li[data-src]')];
+  const playlistPrev = document.getElementById('playlistPrev');
+  const playlistNext = document.getElementById('playlistNext');
+  const playlistPageStatus = document.getElementById('playlistPageStatus');
+  const playlistPageSize = 24;
+  let playlistPage = 0;
+  const originalArt = document.querySelector('.player-visual--original .image-back');
+  const leftDeck = null;
+  const leftDeckTitle = null;
+  const cassetteVisual = document.querySelector('.player-visual--cassette');
+  const cassetteShell = cassetteVisual?.querySelector('.cassette-shell');
+  const cassettePrevBtn = document.getElementById('cassettePrevBtn');
+  const cassetteStopBtn = document.getElementById('cassetteStopBtn');
+  const cassettePlayBtn = document.getElementById('cassettePlayBtn');
+  const cassetteNextBtn = document.getElementById('cassetteNextBtn');
+  const cassetteTrackTitle = cassetteVisual?.querySelector('.cassette-track-title');
+  const cassetteTrackMeta = cassetteVisual?.querySelector('.cassette-track-meta');
+  const cassetteTrackCode = cassetteVisual?.querySelector('.cassette-track-code');
+  const ogTrackTitle = document.querySelector('.og-track-title');
+  const ogTrackMeta = document.querySelector('.og-track-meta');
+  const djPlayButtons = [...document.querySelectorAll('.dj-play')];
+  const djPrevButtons = [...document.querySelectorAll('.dj-prev')];
+  const djNextButtons = [...document.querySelectorAll('.dj-next')];
+  const djSeekBars = [...document.querySelectorAll('.dj-seek')];
+  const djCrossfader = document.getElementById('djCrossfader');
+  const djTrackTitles = [...document.querySelectorAll('.dj-track-title')];
+  const djTrackTimes = [...document.querySelectorAll('.dj-current-time')];
+  const djDurations = [...document.querySelectorAll('.dj-duration')];
+  const djVisual = document.querySelector('.player-visual--dj');
+  const djDeckBAudio = document.getElementById('djDeckBAudio');
+  const djCueNext = document.getElementById('djCueNext');
+  const djAutoBlend = document.getElementById('djAutoBlend');
+  const djDeckBArt = document.querySelector('.dj-deck-art-b');
+  const djDeckBTitle = document.querySelector('.dj-deck--right .dj-track-title');
+  const sharedMixer = document.querySelector('.player-visual--original .two-channel-mixer');
+  const sharedMixerHome = sharedMixer?.parentElement;
+  const djMixerSlot = document.querySelector('.dj-mixer-slot');
+  const mixerChannelLabels = [...document.querySelectorAll('.mixer-strip-label')];
+  let djDeckBTrack = playlistItems.length > 1 ? 1 : 0;
+  let autoBlendEnabled = false;
+  let autoBlendStarted = false;
+  let currentMode = 'original';
+  let currentTrack = 0;
+  let channelBTrack = playlistItems.length > 1 ? 1 : 0;
+  let midiOctave = 4;
+  let midiContext;
+  let midiGain;
+  let currentRotation = 0;
+  let animationFrameId;
+  let midiPulse = 0;
+  let midiAccess;
+  let audioGraphContext;
+  let deckAAnalyser;
+  let deckBAnalyser;
+  let deckAData;
+  let deckBData;
+  const externalMidiNotes = new Map();
 
-// Rotation Functions
-function updateRotation() {
-  if (isSpinning) {
-    currentRotation += 1.8;
-    imageBack.style.transform = `rotate(${currentRotation}deg)`;
-    animationFrameId = requestAnimationFrame(updateRotation);
+  const getDJDeck = deck => document.querySelector(`.dj-deck--${deck}`);
+
+  function updateDJDeckReadout(deck, media) {
+    const root = getDJDeck(deck);
+    if (!root || !media) return;
+    const current = Number.isFinite(media.currentTime) ? media.currentTime : 0;
+    const total = Number.isFinite(media.duration) ? media.duration : 0;
+    const currentLabel = root.querySelector('.dj-current-time');
+    const durationLabel = root.querySelector('.dj-duration');
+    const seek = root.querySelector('.dj-seek');
+    if (currentLabel) currentLabel.textContent = formatTime(current);
+    if (durationLabel) durationLabel.textContent = formatTime(total);
+    if (seek) {
+      seek.max = total;
+      seek.value = Math.min(current, total || current);
+    }
   }
-}
 
-function searchAlbum(albumTitle) {
-  let searchInput = document.getElementById("searchInput");
-  searchInput.value = ""; // Clear input before typing effect
+  const formatTime = seconds => {
+    const minutes = Math.floor(seconds / 60);
+    const remainder = Math.floor(seconds % 60);
+    return `${minutes}:${remainder < 10 ? '0' : ''}${remainder}`;
+  };
 
-  let i = 0;
-  function typeNextChar() {
-      if (i < albumTitle.length) {
-          searchInput.value += albumTitle[i]; // Add next letter
-          i++;
-          setTimeout(typeNextChar, 100); // Adjust speed here (milliseconds per letter)
-      } else {
-          searchInput.dispatchEvent(new Event("input")); // Trigger search after full text
-      }
+  function updateMotion() {
+    const playing = !audioPlayer.paused;
+    cassetteVisual?.classList.toggle('is-playing', playing);
+    leftDeck?.classList.toggle('is-playing', playing);
+    originalArt?.classList.toggle('is-playing', playing);
+    document.querySelector('.dj-deck--left')?.classList.toggle('is-playing', playing);
+    document.querySelector('.dj-deck--right')?.classList.toggle('is-playing', djDeckBAudio ? !djDeckBAudio.paused : false);
+    djVisual?.classList.toggle('is-playing', playing || (djDeckBAudio ? !djDeckBAudio.paused : false));
+    if (playing && originalArt) {
+      animationFrameId = requestAnimationFrame(updateMotion);
+    }
   }
 
-  typeNextChar();
-}
-
-
-function getCurrentRotation(el) {
-  const matrix = window.getComputedStyle(el).getPropertyValue('transform');
-  if (matrix !== 'none') {
-    const values = matrix.split('(')[1].split(')')[0].split(',');
-    const a = values[0], b = values[1];
-    const angle = Math.round(Math.atan2(b, a) * (180 / Math.PI));
-    return angle < 0 ? angle + 360 : angle;
-  }
-  return 0;
-}
-
-function slowDown() {
-  if (currentRotation > 0) {
-    currentRotation -= 0.5;
-    imageBack.style.transform = `rotate(${currentRotation}deg)`;
-    animationFrameId = requestAnimationFrame(slowDown);
-  } else {
-    cancelAnimationFrame(animationFrameId);
-  }
-}
-
-function updateMetadata() {
-  if ('mediaSession' in navigator) {
+  function updateMetadata() {
+    if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: songTitle.textContent,
       artist: songArtist.textContent,
       album: songAlbum.textContent,
-      artwork: [
-        { src: songArt.src, sizes: '512x512', type: 'image/jpeg' }
-      ]
+      artwork: songArts[0]?.src ? [{ src: songArts[0].src, sizes: '512x512', type: 'image/jpeg' }] : []
     });
   }
-}
 
-// Track Functions
-function loadTrack(index) {
-  const track = playlistItems[index];
-  audioPlayer.src = track.getAttribute('data-src');
-  audioPlayer.play();
-  currentRotation = getCurrentRotation(imageBack);
-  isSpinning = true;
-  cancelAnimationFrame(animationFrameId);
-  updateRotation();
-  playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
-  songTitle.textContent = track.getAttribute('songTitle');
-  songTitle2.textContent = `${track.getAttribute('songArtist')} - ${track.getAttribute('songTitle')}`;
-  songAlbum.textContent = track.getAttribute('songAlbum');
-  songArtist.textContent = track.getAttribute('songArtist');
-  songArt.src = track.getAttribute('songArt');
-  updateMetadata()
-}
-
-function playPause() {
-  if (audioPlayer.paused) {
-    audioPlayer.play();
-    playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
-    isSpinning = true;
-    cancelAnimationFrame(animationFrameId);
-    updateRotation();
-  } else {
-    audioPlayer.pause();
-    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
-    isSpinning = false;
-    slowDown();
+  function updateArtwork(source) {
+    if (!source || !songArts.length || source === songArts[0].getAttribute('src')) return;
+    const preload = new Image();
+    preload.onload = () => {
+      songArts.forEach(image => {
+        image.src = preload.src;
+        image.removeAttribute('data-art-error');
+      });
+    };
+    preload.onerror = () => {
+      // Keep the current artwork visible if the next file is unavailable.
+    };
+    preload.src = source;
   }
-}
 
-function nextTrack() {
-  currentTrack = (currentTrack + 1) % playlistItems.length;
-  loadTrack(currentTrack);
-}
+  function updateDeckBArtwork(source) {
+    if (!source || !djDeckBArt || source === djDeckBArt.getAttribute('src')) return;
+    const preload = new Image();
+    preload.onload = () => { djDeckBArt.src = preload.src; };
+    preload.src = source;
+  }
 
-function prevTrack() {
-  currentTrack = (currentTrack - 1 + playlistItems.length) % playlistItems.length;
-  loadTrack(currentTrack);
-}
+  function updateCassettePlayButton(playing) {
+    if (!cassettePlayBtn) return;
+    cassettePlayBtn.classList.toggle('is-pressed', playing);
+    cassettePlayBtn.setAttribute('aria-pressed', String(playing));
+    cassettePlayBtn.innerHTML = playing
+      ? '<i class="fas fa-pause"></i>'
+      : '<i class="fas fa-play"></i>';
+  }
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
-}
+  function loadTrack(index) {
+    const track = playlistItems[index];
+    if (!track) return;
+    currentTrack = index;
+    updateDJDeckReadout('left', audioPlayer);
+    audioPlayer.src = track.dataset.src || track.getAttribute('data-src');
+    audioPlayer.load();
+    audioPlayer.play().catch(() => {});
+    songTitle.textContent = track.dataset.title || track.getAttribute('songTitle') || '';
+    if (mixerSongTitle) mixerSongTitle.textContent = songTitle.textContent;
+    if (channelATitle) channelATitle.textContent = songTitle.textContent;
+    if (leftDeckTitle) leftDeckTitle.textContent = songTitle.textContent;
+    document.querySelectorAll('.dj-deck--left .dj-track-title').forEach(title => { title.textContent = songTitle.textContent; });
+    songTitle2.textContent = `${track.dataset.artist || track.getAttribute('songArtist') || ''} - ${songTitle.textContent}`;
+    songAlbum.textContent = track.dataset.album || track.getAttribute('songAlbum') || '';
+    songArtist.textContent = track.dataset.artist || track.getAttribute('songArtist') || '';
+    if (cassetteTrackTitle) cassetteTrackTitle.textContent = songTitle.textContent;
+    if (cassetteTrackMeta) cassetteTrackMeta.textContent = `${songAlbum.textContent} · ${songArtist.textContent}`;
+    if (cassetteTrackCode) cassetteTrackCode.textContent = `Track ${track.dataset.track || track.textContent.trim().split(' - ')[0] || index + 1}`;
+    if (ogTrackTitle) ogTrackTitle.textContent = songTitle.textContent;
+    if (ogTrackMeta) ogTrackMeta.textContent = `${songAlbum.textContent} · ${songArtist.textContent}`;
+    updateArtwork(track.dataset.art || track.getAttribute('songArt'));
+    playlistItems.forEach(item => item.classList.toggle('active', item === track));
+    updateMetadata();
+  }
 
-// Search Functionality
-function searchPlaylist() {
-  const query = searchInput.value.toLowerCase();
-  playlistItems.forEach(item => {
-    const trackDiv = item.closest('.track');
-    const title = item.getAttribute('songTitle').toLowerCase();
-    const artist = item.getAttribute('songArtist').toLowerCase();
-    const album = item.getAttribute('songAlbum').toLowerCase();
-    if (title.includes(query) || artist.includes(query) || album.includes(query)) {
-      trackDiv.style.display = '';
+  function loadDJDeckBTrack(index, autoplay = false) {
+    const track = playlistItems[index];
+    if (!track || !djDeckBAudio) return;
+    djDeckBTrack = index;
+    djDeckBAudio.src = track.dataset.src || track.getAttribute('data-src');
+    djDeckBAudio.load();
+    updateDJDeckReadout('right', djDeckBAudio);
+    if (djDeckBTitle) djDeckBTitle.textContent = track.dataset.title || track.getAttribute('songTitle') || '';
+    updateDeckBArtwork(track.dataset.art || track.getAttribute('songArt'));
+    if (autoplay) djDeckBAudio.play().catch(() => {});
+  }
+
+  function applyMixer() {
+    const master = Number(volumeBar?.value || 1);
+    if (cassetteVolumeBar && cassetteVolumeBar.value !== String(master)) cassetteVolumeBar.value = String(master);
+    const cross = Number(djCrossfader?.value ?? crossfader?.value ?? -1);
+    const aBlend = cross > 0 ? 1 - cross : 1;
+    const bBlend = cross < 0 ? 1 + cross : 1;
+    audioPlayer.volume = master * Number(channelALevel?.value || 0.98) * Number(channelAGain?.value || 0.7) * aBlend;
+    if (djDeckBAudio) djDeckBAudio.volume = master * Number(channelBLevel?.value || 0.98) * Number(channelBGain?.value || 0.7) * bBlend;
+    if (channelBAudio) channelBAudio.volume = 0;
+    if (midiGain) midiGain.gain.value = master * Number(channelBLevel?.value || 0.98) * Number(channelBGain?.value || 0.7) * bBlend * 0.65;
+  }
+
+  function ensureAudioGraph() {
+    if (audioGraphContext && audioGraphContext.state !== 'closed') {
+      if (audioGraphContext.state === 'suspended') audioGraphContext.resume().catch(() => {});
+      return;
+    }
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext || !audioPlayer) return;
+    try {
+      audioGraphContext = new AudioContext();
+      const connect = media => {
+        if (!media) return null;
+        const analyser = audioGraphContext.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.72;
+        audioGraphContext.createMediaElementSource(media).connect(analyser).connect(audioGraphContext.destination);
+        return analyser;
+      };
+      deckAAnalyser = connect(audioPlayer);
+      deckBAnalyser = connect(djDeckBAudio);
+      deckAData = deckAAnalyser ? new Uint8Array(deckAAnalyser.fftSize) : null;
+      deckBData = deckBAnalyser ? new Uint8Array(deckBAnalyser.fftSize) : null;
+      applyMixer();
+    } catch (error) {
+      // Keep playback working if a browser refuses a media graph.
+      audioGraphContext = null;
+      deckAAnalyser = null;
+      deckBAnalyser = null;
+    }
+  }
+
+  function ensureMidi() {
+    if (midiContext && midiContext.state !== 'closed') return;
+    midiContext = null;
+    midiGain = null;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    midiContext = new AudioContext();
+    midiGain = midiContext.createGain();
+    midiGain.gain.value = 0.65;
+    midiGain.connect(midiContext.destination);
+    applyMixer();
+  }
+
+  function updateMeters() {
+    const readLevel = (analyser, data, fallback) => {
+      if (!analyser || !data) return fallback;
+      analyser.getByteTimeDomainData(data);
+      let peak = 0;
+      for (const sample of data) peak = Math.max(peak, Math.abs(sample - 128));
+      return Math.min(6, Math.round((peak / 128) * 9));
+    };
+    const audioLevel = readLevel(deckAAnalyser, deckAData, 0);
+    const secondLevel = currentMode === 'dj'
+      ? readLevel(deckBAnalyser, deckBData, 0)
+      : Math.round(midiPulse * 6);
+    mixerMeters.forEach((meter, meterIndex) => {
+      const level = meterIndex === 0 ? audioLevel : secondLevel;
+      [...meter.querySelectorAll('i')].forEach((bar, barIndex) => bar.classList.toggle('is-lit', barIndex < level));
+    });
+    midiPulse *= 0.82;
+  }
+
+  window.setInterval(updateMeters, 90);
+
+  function wakeMidi() {
+    ensureMidi();
+    if (!midiContext || !midiGain) return false;
+    if (midiContext.state === 'suspended') midiContext.resume().catch(() => {});
+    return true;
+  }
+
+  function playMidiNote(offset) {
+    if (!wakeMidi()) return;
+    midiPulse = 1;
+    const oscillator = midiContext.createOscillator();
+    const envelope = midiContext.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.value = 440 * Math.pow(2, ((midiOctave - 4) * 12 + offset - 9) / 12);
+    envelope.gain.setValueAtTime(0.0001, midiContext.currentTime);
+    envelope.gain.exponentialRampToValueAtTime(0.8, midiContext.currentTime + 0.015);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, midiContext.currentTime + 0.65);
+    oscillator.connect(envelope).connect(midiGain);
+    oscillator.start();
+    oscillator.stop(midiContext.currentTime + 0.7);
+  }
+
+  function toggleDeckB() {
+    if (!djDeckBAudio?.src) loadDJDeckBTrack(djDeckBTrack);
+    ensureAudioGraph();
+    if (djDeckBAudio?.paused) djDeckBAudio.play().catch(() => {});
+    else djDeckBAudio?.pause();
+  }
+
+  function maybeAutoBlend() {
+    if (!autoBlendEnabled || !djDeckBAudio || !audioPlayer.duration || !djDeckBAudio.src) return;
+    const remaining = audioPlayer.duration - audioPlayer.currentTime;
+    const blendControl = djCrossfader || crossfader;
+    if (!autoBlendStarted && remaining <= 8) {
+      autoBlendStarted = true;
+      if (blendControl) blendControl.value = '-1';
+      djDeckBAudio.currentTime = 0;
+      djDeckBAudio.play().catch(() => {});
+    }
+    if (autoBlendStarted && blendControl) {
+      const progress = Math.max(0, Math.min(1, (8 - remaining) / 8));
+      blendControl.value = String(-1 + progress * 2);
+      applyMixer();
+    }
+  }
+
+  function toggleAutoBlend() {
+    autoBlendEnabled = !autoBlendEnabled;
+    autoBlendStarted = false;
+    if (djAutoBlend) {
+      djAutoBlend.setAttribute('aria-pressed', String(autoBlendEnabled));
+      djAutoBlend.textContent = autoBlendEnabled ? 'AUTO ON' : 'AUTO BLEND';
+    }
+    const blendControl = djCrossfader || crossfader;
+    if (autoBlendEnabled && blendControl) blendControl.value = '-1';
+    if (!autoBlendEnabled && blendControl) blendControl.value = '0';
+    applyMixer();
+  }
+
+  function startExternalMidiNote(note, velocity = 0.8) {
+    if (!wakeMidi()) return;
+    const previous = externalMidiNotes.get(note);
+    if (previous) stopExternalMidiNote(note);
+    midiPulse = 1;
+    const oscillator = midiContext.createOscillator();
+    const envelope = midiContext.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
+    const now = midiContext.currentTime;
+    envelope.gain.setValueAtTime(0.0001, now);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(0.03, velocity) * 0.8, now + 0.012);
+    oscillator.connect(envelope).connect(midiGain);
+    oscillator.start(now);
+    externalMidiNotes.set(note, { oscillator, envelope });
+  }
+
+  function stopExternalMidiNote(note) {
+    const active = externalMidiNotes.get(note);
+    if (!active || !midiContext) return;
+    const now = midiContext.currentTime;
+    active.envelope.gain.cancelScheduledValues(now);
+    active.envelope.gain.setTargetAtTime(0.0001, now, 0.06);
+    active.oscillator.stop(now + 0.28);
+    externalMidiNotes.delete(note);
+  }
+
+  function handleMidiMessage(event) {
+    const [status, note, velocity] = event.data;
+    const command = status & 0xf0;
+    if (command === 0x90 && velocity > 0) startExternalMidiNote(note, velocity / 127);
+    else if (command === 0x80 || (command === 0x90 && velocity === 0)) stopExternalMidiNote(note);
+  }
+
+  function updateMidiDeviceStatus(text) {
+    if (midiDeviceStatus) midiDeviceStatus.textContent = text;
+  }
+
+  async function connectMidiDevice() {
+    if (!navigator.requestMIDIAccess) {
+      updateMidiDeviceStatus('Use Chrome or Edge');
+      return;
+    }
+    try {
+      midiAccess = midiAccess || await navigator.requestMIDIAccess();
+      const inputs = [...midiAccess.inputs.values()];
+      inputs.forEach(input => { input.onmidimessage = handleMidiMessage; });
+      midiAccess.onstatechange = () => connectMidiDevice();
+      updateMidiDeviceStatus(inputs[0] ? `${inputs[0].name || 'Keyboard'} ready` : 'Plug in keyboard');
+    } catch (error) {
+      updateMidiDeviceStatus('MIDI permission needed');
+    }
+  }
+
+  function playDrum(type) {
+    if (!wakeMidi()) return;
+    midiPulse = 1;
+    const now = midiContext.currentTime;
+    const oscillator = midiContext.createOscillator();
+    const envelope = midiContext.createGain();
+    const duration = type === 'hat' ? 0.08 : 0.24;
+    oscillator.type = type === 'kick' ? 'sine' : type === 'snare' ? 'triangle' : 'square';
+    oscillator.frequency.setValueAtTime(type === 'kick' ? 150 : type === 'snare' ? 190 : 900, now);
+    if (type === 'kick') oscillator.frequency.exponentialRampToValueAtTime(55, now + duration);
+    envelope.gain.setValueAtTime(0.0001, now);
+    envelope.gain.exponentialRampToValueAtTime(type === 'hat' ? 0.22 : 0.55, now + 0.008);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    oscillator.connect(envelope).connect(midiGain);
+    oscillator.start(now);
+    oscillator.stop(now + duration + 0.02);
+  }
+
+  function loadChannelB(index) {
+    const track = playlistItems[index];
+    if (!track || !channelBAudio) return;
+    channelBTrack = index;
+    channelBAudio.src = track.dataset.src || track.getAttribute('data-src');
+    channelBAudio.load();
+    if (channelBTitle) channelBTitle.textContent = 'MIDI KEYBOARD';
+    const rightDjTitle = document.querySelector('.dj-deck--right .dj-track-title');
+    if (rightDjTitle) rightDjTitle.textContent = track.dataset.title || track.getAttribute('songTitle') || '';
+    applyMixer();
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    mixerChannelLabels.forEach((label, index) => { label.textContent = mode === 'dj' ? (index === 0 ? 'A DECK A' : 'B DECK B') : (index === 0 ? 'A RECORD' : 'B MIDI'); });
+    if (sharedMixer && sharedMixerHome && djMixerSlot) {
+      if (mode === 'dj') djMixerSlot.prepend(sharedMixer);
+      else sharedMixerHome.append(sharedMixer);
+    }
+    document.querySelectorAll('[data-player-visual]').forEach(visual => {
+      const active = visual.dataset.playerVisual === mode;
+      visual.classList.toggle('is-hidden', !active);
+      visual.setAttribute('aria-hidden', String(!active));
+    });
+    document.querySelectorAll('[data-player-mode]').forEach(button => {
+      button.classList.toggle('is-active', button.dataset.playerMode === mode);
+    });
+    window.localStorage.setItem('labmunkz-player-mode', mode);
+    applyMixer();
+  }
+
+  window.searchAlbum = albumTitle => {
+    searchInput.value = albumTitle;
+    searchInput.dispatchEvent(new Event('input'));
+  };
+
+  function toggleAudio() {
+    if (audioPlayer.paused) {
+      ensureAudioGraph();
+      const request = audioPlayer.play();
+      request?.catch(error => console.warn('Turntable playback was blocked:', error));
     } else {
-      trackDiv.style.display = 'none';
+      audioPlayer.pause();
+    }
+  }
+
+  playPauseBtn?.addEventListener('click', toggleAudio);
+  djPlayButtons.forEach(button => button.addEventListener('click', () => button.dataset.deck === 'b' ? toggleDeckB() : toggleAudio()));
+  let lastTurntablePointer = 0;
+  startStopBtn?.addEventListener('click', () => {
+    if (Date.now() - lastTurntablePointer > 500) toggleAudio();
+  });
+  startStopBtn?.addEventListener('pointerup', event => {
+    event.preventDefault();
+    lastTurntablePointer = Date.now();
+    toggleAudio();
+  });
+  cassettePlayBtn?.addEventListener('click', () => playPauseBtn?.click());
+  cassettePrevBtn?.addEventListener('click', () => prevBtn?.click());
+  cassetteStopBtn?.addEventListener('click', () => {
+    audioPlayer.pause();
+    audioPlayer.currentTime = 0;
+  });
+  cassetteNextBtn?.addEventListener('click', () => nextBtn?.click());
+  prevBtn?.addEventListener('click', () => loadTrack((currentTrack - 1 + playlistItems.length) % playlistItems.length));
+  nextBtn?.addEventListener('click', () => loadTrack((currentTrack + 1) % playlistItems.length));
+  djPrevButtons.forEach(button => button.addEventListener('click', () => button.dataset.deck === 'b' ? loadDJDeckBTrack((djDeckBTrack - 1 + playlistItems.length) % playlistItems.length) : loadTrack((currentTrack - 1 + playlistItems.length) % playlistItems.length)));
+  djNextButtons.forEach(button => button.addEventListener('click', () => button.dataset.deck === 'b' ? loadDJDeckBTrack((djDeckBTrack + 1) % playlistItems.length) : loadTrack((currentTrack + 1) % playlistItems.length)));
+  djCueNext?.addEventListener('click', () => loadDJDeckBTrack((currentTrack + 1) % playlistItems.length));
+  djAutoBlend?.addEventListener('click', toggleAutoBlend);
+  audioPlayer.addEventListener('ended', () => loadTrack((currentTrack + 1) % playlistItems.length));
+  channelBPlayBtn?.addEventListener('click', () => {
+    if (channelBAudio?.paused) channelBAudio.play().catch(() => {});
+    else channelBAudio?.pause();
+  });
+  channelBPrevBtn?.addEventListener('click', () => loadChannelB((channelBTrack - 1 + playlistItems.length) % playlistItems.length));
+  channelBNextBtn?.addEventListener('click', () => loadChannelB((channelBTrack + 1) % playlistItems.length));
+  channelAStopBtn?.addEventListener('click', () => { audioPlayer.pause(); audioPlayer.currentTime = 0; });
+  channelBStopBtn?.addEventListener('click', () => { if (channelBAudio) { channelBAudio.pause(); channelBAudio.currentTime = 0; } });
+  audioPlayer.addEventListener('play', () => { ensureAudioGraph(); if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>'; djPlayButtons.filter(button => button.dataset.deck !== 'b').forEach(button => { button.innerHTML = '<i class="fas fa-pause"></i>'; }); if (startStopBtn) startStopBtn.innerHTML = '<i class="fas fa-stop"></i>'; updateCassettePlayButton(true); cancelAnimationFrame(animationFrameId); updateMotion(); });
+  audioPlayer.addEventListener('pause', () => { if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-play"></i>'; djPlayButtons.filter(button => button.dataset.deck !== 'b').forEach(button => { button.innerHTML = '<i class="fas fa-play"></i>'; }); if (startStopBtn) startStopBtn.innerHTML = '<i class="fas fa-play"></i>'; updateCassettePlayButton(false); cassetteVisual?.classList.remove('is-playing'); leftDeck?.classList.remove('is-playing'); originalArt?.classList.remove('is-playing'); updateMotion(); cancelAnimationFrame(animationFrameId); });
+  djDeckBAudio?.addEventListener('play', () => { ensureAudioGraph(); djPlayButtons.filter(button => button.dataset.deck === 'b').forEach(button => { button.innerHTML = '<i class="fas fa-pause"></i>'; }); updateMotion(); });
+  djDeckBAudio?.addEventListener('pause', () => { djPlayButtons.filter(button => button.dataset.deck === 'b').forEach(button => { button.innerHTML = '<i class="fas fa-play"></i>'; }); updateMotion(); });
+  channelBAudio?.addEventListener('play', () => { if (channelBPlayBtn) channelBPlayBtn.innerHTML = '<i class="fas fa-pause"></i>'; });
+  channelBAudio?.addEventListener('pause', () => { if (channelBPlayBtn) channelBPlayBtn.innerHTML = '<i class="fas fa-play"></i>'; });
+  updateCassettePlayButton(false);
+  const updatePlaylistPage = (items = playlistItems) => {
+    const pageCount = Math.max(1, Math.ceil(items.length / playlistPageSize));
+    playlistPage = Math.min(Math.max(playlistPage, 0), pageCount - 1);
+    playlistItems.forEach(item => { item.style.display = 'none'; });
+    items.slice(playlistPage * playlistPageSize, (playlistPage + 1) * playlistPageSize)
+      .forEach(item => { item.style.display = ''; });
+    if (playlistPageStatus) playlistPageStatus.textContent = items.length
+      ? `Tracks ${playlistPage * playlistPageSize + 1}-${Math.min((playlistPage + 1) * playlistPageSize, items.length)} of ${items.length}`
+      : 'No matching tracks';
+    if (playlistPrev) playlistPrev.disabled = playlistPage === 0;
+    if (playlistNext) playlistNext.disabled = playlistPage >= pageCount - 1;
+  };
+  playlistPrev?.addEventListener('click', () => { playlistPage -= 1; updatePlaylistPage(); playlist.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  playlistNext?.addEventListener('click', () => { playlistPage += 1; updatePlaylistPage(); playlist.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  playlist.addEventListener('click', event => {
+    if (event.target.closest('a')) return;
+    const track = event.target.closest('li[data-src]');
+    const index = playlistItems.indexOf(track);
+    if (index >= 0) event.shiftKey || event.altKey ? loadChannelB(index) : loadTrack(index);
+  });
+  searchInput?.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    const matches = playlistItems.filter(item => {
+      const track = item.closest('.track');
+      const text = `${item.dataset.title || item.getAttribute('songTitle') || ''} ${item.dataset.artist || item.getAttribute('songArtist') || ''} ${item.dataset.album || item.getAttribute('songAlbum') || ''}`.toLowerCase();
+      return text.includes(query);
+    });
+    playlistPage = 0;
+    updatePlaylistPage(matches);
+  });
+  updatePlaylistPage();
+  const syncPrimaryTiming = () => {
+    const total = Number.isFinite(audioPlayer.duration) ? audioPlayer.duration : 0;
+    if (duration) duration.textContent = formatTime(total);
+    if (seekBar) seekBar.max = total;
+    updateDJDeckReadout('left', audioPlayer);
+  };
+  audioPlayer.addEventListener('loadedmetadata', syncPrimaryTiming);
+  audioPlayer.addEventListener('durationchange', syncPrimaryTiming);
+  audioPlayer.addEventListener('emptied', () => updateDJDeckReadout('left', audioPlayer));
+  audioPlayer.addEventListener('timeupdate', () => {
+    if (currentTime) currentTime.textContent = formatTime(audioPlayer.currentTime);
+    if (seekBar) seekBar.value = audioPlayer.currentTime;
+    updateDJDeckReadout('left', audioPlayer);
+    maybeAutoBlend();
+    const progress = audioPlayer.duration ? audioPlayer.currentTime / audioPlayer.duration : 0;
+    if (cassetteShell) {
+      cassetteShell.style.setProperty('--tape-progress', progress.toFixed(4));
+      cassetteShell.style.setProperty('--tape-position', `${(progress * 100).toFixed(2)}%`);
+      // The left reel starts full and transfers its tape mass to the right reel.
+      cassetteShell.style.setProperty('--left-core', (1 - progress * 0.7).toFixed(3));
+      cassetteShell.style.setProperty('--right-core', (0.3 + progress * 0.7).toFixed(3));
     }
   });
-}
-
-// Event Listeners
-playPauseBtn.addEventListener('click', playPause);
-nextBtn.addEventListener('click', nextTrack);
-prevBtn.addEventListener('click', prevTrack);
-audioPlayer.addEventListener('ended', nextTrack);
-playlist.addEventListener('click', e => {
-  if (e.target && e.target.nodeName === 'LI') {
-    currentTrack = playlistItems.indexOf(e.target);
-    loadTrack(currentTrack);
-  }
-});
-searchInput.addEventListener('input', searchPlaylist);
-
-audioPlayer.onloadedmetadata = () => {
-  duration.textContent = formatTime(audioPlayer.duration);
-  seekBar.max = audioPlayer.duration;
-};
-
-audioPlayer.ontimeupdate = () => {
-  currentTime.textContent = formatTime(audioPlayer.currentTime);
-  seekBar.value = audioPlayer.currentTime;
-};
-
-seekBar.oninput = () => {
-  audioPlayer.currentTime = seekBar.value;
-};
-
-volumeBar.oninput = () => {
-  audioPlayer.volume = volumeBar.value;
-};
-
-if ('mediaSession' in navigator) {
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title: songTitle.textContent, // Using the existing `songTitle` variable
-    artist: songArtist.textContent, // Using the existing `songArtist` variable
-    album: songAlbum.textContent, // Using the existing `songAlbum` variable
-    artwork: [
-      { src: songArt.src, sizes: '512x512', type: 'image/jpeg' } // Using the existing `songArt` variable
-    ]
+  const syncSecondaryTiming = () => updateDJDeckReadout('right', djDeckBAudio);
+  djDeckBAudio?.addEventListener('loadedmetadata', syncSecondaryTiming);
+  djDeckBAudio?.addEventListener('durationchange', syncSecondaryTiming);
+  djDeckBAudio?.addEventListener('emptied', syncSecondaryTiming);
+  djDeckBAudio?.addEventListener('timeupdate', syncSecondaryTiming);
+  djDeckBAudio?.addEventListener('ended', () => { if (autoBlendEnabled) { autoBlendStarted = false; loadDJDeckBTrack((djDeckBTrack + 1) % playlistItems.length, true); } });
+  seekBar?.addEventListener('input', () => { audioPlayer.currentTime = seekBar.value; });
+  djSeekBars.forEach(bar => bar.addEventListener('input', () => { if (bar.dataset.deck === 'b' && djDeckBAudio) djDeckBAudio.currentTime = bar.value; else audioPlayer.currentTime = bar.value; }));
+  const setVolume = () => { applyMixer(); };
+  const setCassetteVolume = () => { if (volumeBar && cassetteVolumeBar) volumeBar.value = cassetteVolumeBar.value; applyMixer(); };
+  volumeBar?.addEventListener('input', setVolume);
+  volumeBar?.addEventListener('change', setVolume);
+  cassetteVolumeBar?.addEventListener('input', setCassetteVolume);
+  cassetteVolumeBar?.addEventListener('change', setCassetteVolume);
+  if (volumeBar) audioPlayer.volume = Number(volumeBar.value);
+  [channelALevel, channelBLevel, crossfader].forEach(control => control?.addEventListener('input', applyMixer));
+  [channelAGain, channelBGain].forEach(control => control?.addEventListener('input', applyMixer));
+  djCrossfader?.addEventListener('input', () => { if (crossfader) crossfader.value = djCrossfader.value; applyMixer(); });
+  midiOctaveDown?.addEventListener('click', () => { midiOctave = Math.max(1, midiOctave - 1); if (midiOctaveValue) midiOctaveValue.textContent = `OCT ${midiOctave}`; });
+  midiOctaveUp?.addEventListener('click', () => { midiOctave = Math.min(7, midiOctave + 1); if (midiOctaveValue) midiOctaveValue.textContent = `OCT ${midiOctave}`; });
+  midiDeviceConnect?.addEventListener('click', connectMidiDevice);
+  midiPads.forEach(pad => pad.addEventListener('pointerdown', event => { event.preventDefault(); pad.classList.add('is-hit'); playDrum(pad.dataset.drum); window.setTimeout(() => pad.classList.remove('is-hit'), 100); }));
+  const midiKeys = [...document.querySelectorAll('[data-midi-note]')];
+  midiKeys.forEach(key => {
+    const trigger = event => { event.preventDefault(); playMidiNote(Number(key.dataset.midiNote)); };
+    if (window.PointerEvent) key.addEventListener('pointerdown', trigger);
+    else key.addEventListener('touchstart', trigger, { passive: false });
   });
-
-  navigator.mediaSession.setActionHandler('play', function() {
-    playPause()
-  });
-
-  navigator.mediaSession.setActionHandler('pause', function() {
-    playPause()
-  });
-
-  navigator.mediaSession.setActionHandler('previoustrack', function() {
-    prevTrack()
-  });
-
-  navigator.mediaSession.setActionHandler('nexttrack', function() {
-    nextTrack()
-  });
+  document.querySelectorAll('[data-player-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.playerMode)));
+  setMode(window.localStorage.getItem('labmunkz-player-mode') || 'original');
+  loadChannelB(channelBTrack);
+  loadDJDeckBTrack(djDeckBTrack);
+  syncPrimaryTiming();
+  syncSecondaryTiming();
+  applyMixer();
+  updateMetadata();
 }

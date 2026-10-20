@@ -3,8 +3,9 @@ from .forms import ContactForm
 from .models import AudioFile, Video
 from group.models import Album
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.http import FileResponse, HttpResponse
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 
 from django.core.mail import send_mail
 from django.contrib import messages
@@ -200,6 +201,20 @@ def MusicDeView(request, id):
             'music_detail':music_detail,
             #'client_list':client_list
              }, 
+    )
+
+@login_required
+def download_music(request, id):
+    music_detail = get_object_or_404(AudioFile, id=id)
+    if not music_detail.audio_file:
+        return HttpResponse("No audio file associated with this entry.", status=404)
+
+    music_detail.dls = (music_detail.dls or 0) + 1
+    music_detail.save(update_fields=['dls'])
+    return FileResponse(
+        music_detail.audio_file.open('rb'),
+        as_attachment=True,
+        filename=os.path.basename(music_detail.audio_file.name),
     )
 
 from urllib.parse import unquote

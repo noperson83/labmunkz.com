@@ -9,14 +9,20 @@ class ArtistProfileForm(forms.ModelForm):
     class Meta:
         model = ArtistProfile
         fields = [
-            "email", "first_name", "last_name", "bio", "profile_pic", "cover_photo", "website",
+            "email", "stage_name", "first_name", "last_name", "bio", "profile_pic", "cover_photo", "website",
             "phone_number", "facebook_url", "instagram_url", "twitter_url", "youtube_url", "spotify_url",
-            "group", "has_calendar_access", "has_task_management",
+            "group", "show_public_events", "has_calendar_access", "has_task_management",
         ]
         widgets = {
-            "bio": forms.Textarea(attrs={"rows": 4, "cols": 40}),
+            "stage_name": forms.TextInput(attrs={"placeholder": "LabAdmin, DJ Name, Band Name"}),
+            "bio": forms.Textarea(attrs={"rows": 5, "placeholder": "Short press-ready bio for fans, venues, and collaborators."}),
             "website": forms.URLInput(attrs={"placeholder": "https://yourwebsite.com"}),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 123-456-7890"}),
+            "facebook_url": forms.URLInput(attrs={"placeholder": "https://facebook.com/yourpage"}),
+            "instagram_url": forms.URLInput(attrs={"placeholder": "https://instagram.com/yourname"}),
+            "twitter_url": forms.URLInput(attrs={"placeholder": "https://x.com/yourname"}),
+            "youtube_url": forms.URLInput(attrs={"placeholder": "https://youtube.com/@yourchannel"}),
+            "spotify_url": forms.URLInput(attrs={"placeholder": "https://open.spotify.com/artist/..."}),
         }
 
 class ArtistClockInForm(forms.Form):
@@ -28,9 +34,9 @@ class ArtistClockOutForm(forms.Form):
 class ArtistChangeForm(UserChangeForm):
     class Meta:
         model = ArtistProfile
-        fields = ["email", "first_name", "last_name", "bio", "profile_pic", "cover_photo", "website",
+        fields = ["email", "stage_name", "first_name", "last_name", "bio", "profile_pic", "cover_photo", "website",
                   "phone_number", "facebook_url", "instagram_url", "twitter_url", "youtube_url", "spotify_url",
-                  "group",]
+                  "group", "show_public_events", "has_calendar_access", "has_task_management"]
       
 class ArtistCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, widget=forms.EmailInput(attrs={"class": "form-control"}))

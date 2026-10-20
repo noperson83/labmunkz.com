@@ -7,7 +7,7 @@
 <meta property="og:description" content="Listen to {{ music_detail.title }} from {{ music_detail.group_album }}">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
 <meta property="og:type" content="music.song">
-<meta property="og:image" content="https://labmunkzink.com{% if music_detail.album_art %}{{ music_detail.album_art.url }}{% else %}{% static '/home/images/LMNlogo.jpg' %}{% endif %}">
+<meta property="og:image" content="https://labmunkz.com{% if music_detail.album_art %}{{ music_detail.album_art.url }}{% else %}{% static '/home/images/LMNlogo.jpg' %}{% endif %}">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="music:musician" content="{{ music_detail.artist }}">
@@ -17,6 +17,9 @@
 
 {% block scripter %}
 <script src="{% static 'home/js/albumplayer.js' %}"></script>
+<script src="{% static 'home/js/music-detail-player.js' %}"></script>
+<script src="{% static 'home/js/metadata-sync.js' %}?v=20260815-metadata-2"></script>
+<script src="{% static 'home/js/stem-player.js' %}?v=20260815-stems-1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const pageUrl = "{{ request.build_absolute_uri }}";
@@ -59,73 +62,124 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block content %}
 
-<button id="analyzeAudio">Analyze Audio</button>
-<button id="readMeta">Read Meta Data</button>
-<button id="writeMeta">Write Meta Data</button>
-
-<div class="business-card">
+<div class="business-card music-detail-page">
   <div class="song-details">
+    {% if user.is_authenticated and user.is_staff %}
+    <div class="metadata-sync" data-metadata-sync data-endpoint="{% url 'music:metadata-sync' music_detail.pk %}" data-bpm-endpoint="{% url 'music:analyze-bpm' music_detail.pk %}">
+      <div class="metadata-sync-heading">
+        <div>
+          <span class="metadata-sync-eyebrow">File tools</span>
+          <h2>MP3 metadata</h2>
+          <p>Keep the database record and the embedded MP3 tags in step.</p>
+        </div>
+        <span class="metadata-sync-lock"><i class="fas fa-lock" aria-hidden="true"></i> Staff only</span>
+      </div>
+      <div class="metadata-sync-actions">
+        <button id="readMeta" type="button" data-operation="from_mp3"><i class="fas fa-file-import" aria-hidden="true"></i> Read MP3</button>
+        <button id="writeMeta" type="button" data-operation="to_mp3"><i class="fas fa-file-export" aria-hidden="true"></i> Write MP3</button>
+        <button id="repairMeta" type="button" data-operation="repair"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Repair Missing</button>
+        <button id="analyzeBpm" type="button" data-operation="analyze_bpm"><i class="fas fa-wave-square" aria-hidden="true"></i> Analyze BPM</button>
+      </div>
+      <div class="metadata-sync-status" id="metadataSyncStatus" role="status" aria-live="polite">Choose an action to compare the record and file first.</div>
+      <dialog id="metadataConfirm" class="metadata-confirm">
+        <form method="dialog">
+          {% csrf_token %}
+          <h3 id="metadataConfirmTitle">Confirm metadata change</h3>
+          <p id="metadataConfirmMessage"></p>
+          <div class="metadata-preview" id="metadataPreview"></div>
+          <div class="metadata-confirm-actions">
+            <button value="cancel" type="submit">Cancel</button>
+            <button id="metadataConfirmButton" value="default" type="submit">Apply change</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+    {% endif %}
     <div class="card-header">
-                <audio id="audioPlayer" controls>
+                <audio id="audioPlayer" controls hidden>
                     <source src="{{ music_detail.audio_file.url }}" type="audio/mpeg">
                     Your browser does not support the audio element.
                 </audio>
-                <div class="card-header">
-                  {% if music_detail.album_art %}
-                    <div class="image-container">
-                      <img src="{% static '/home/css/racordspinclear.png' %}" class="image-front">
-                      <img id="songArt" src="{{ music_detail.album_art.url }}" alt="Back Image" class="image-back">
-                    </div>
-                  {% else %}
-                    <div class="image-container">
-                      <img src="{% static '/home/css/racordspinclear.png' %}" class="image-front">
-                      <img id="songArt" src="{% static '/home/images/LMNlogo.jpg' %}" alt="Back Image" class="image-back">
-                    </div>
-                  {% endif %}
-                  <div class="radiocontainer">
-                    <div class="back-layer"></div>
-                    <div class="middle-layer">
-                        <div class="controls">
-                            <div class="radio-left"></div>
-                            <div class="radio-play"><button id="playPauseBtn">Play</button></div>
-                            <div class="radio-right"></div>
-                        </div>
-                    </div>
-                    <div class="top-layer">
-                      <div id="songTitle"><h2>{{ music_detail.title}}</h2></div>
+                <div class="music-detail-player">
+                  <div class="music-detail-heading">
+                    {% if music_detail.album_art %}
+                      <img id="songArt" class="music-detail-art" src="{{ music_detail.album_art.url }}" alt="{{ music_detail.title }} album art">
+                    {% else %}
+                      <img id="songArt" class="music-detail-art" src="{% static '/home/images/LMNlogo.jpg' %}" alt="Lab Munkz Network">
+                    {% endif %}
+                    <div class="music-detail-copy">
+                      <div id="songTitle"><h2>{{ music_detail.title }}</h2></div>
                       <div class="title" id="songAlbum">{{ music_detail.group_album }}</div>
-                      <div class="custom-audio-player">
-                          <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
-                          <input type="range"  class="custom-range" id="seekBar" value="0" max="100">
-                      </div>
-                      <div class="custom-audio-player">
-                          Volume<input type="range"  class="custom-range" id="volumeBar" min="0" max="1" step="0.1" value="1">
-                      </div>
+                      <div class="music-detail-artist">{{ music_detail.artist }}</div>
                     </div>
                   </div>
+                  <div class="music-detail-controls">
+                    <button id="playPauseBtn" type="button" aria-label="Play or pause song"><i class="fas fa-play"></i></button>
+                    <span id="currentTime">0:00</span>
+                    <input type="range" class="custom-range" id="seekBar" value="0" max="100" aria-label="Track progress">
+                    <span id="duration">0:00</span>
+                  </div>
+                  <label class="music-detail-volume" for="volumeBar">
+                    <span>Volume</span>
+                    <input type="range" class="custom-range" id="volumeBar" min="0" max="1" step="0.1" value="1">
+                  </label>
+                  <button id="stemToggle" class="stem-toggle" type="button" aria-expanded="false" aria-controls="stemPlayer">
+                    <i class="fas fa-layer-group" aria-hidden="true"></i> Stem player
+                  </button>
                 </div>
+                <section id="stemPlayer" class="stem-player" hidden aria-label="Stem player">
+                  <div class="stem-player-heading">
+                    <div><span class="metadata-sync-eyebrow">Multitrack</span><h3>Stem player</h3></div>
+                    <button id="stemMasterPlay" type="button" aria-label="Play or pause stems"><i class="fas fa-play"></i></button>
+                  </div>
+                  <div class="stem-player-progress">
+                    <span id="stemCurrentTime">0:00</span>
+                    <input id="stemSeek" type="range" min="0" max="0" value="0" step="0.01" aria-label="Stem progress">
+                    <span id="stemDuration">0:00</span>
+                  </div>
+                  {% if music_detail.stems.exists %}
+                    <div class="stem-channels">
+                      {% for stem in music_detail.stems.all %}
+                      <div class="stem-channel" data-stem-channel>
+                        <audio preload="metadata" src="{{ stem.audio_file.url }}"></audio>
+                        <div class="stem-channel-head"><strong>{{ stem.get_stem_type_display }}</strong><span>0:00</span></div>
+                        <div class="stem-channel-controls">
+                          <button type="button" data-stem-mute aria-pressed="false">Mute</button>
+                          <button type="button" data-stem-solo aria-pressed="false">Solo</button>
+                          <input data-stem-volume type="range" min="0" max="1" step="0.01" value="{{ stem.volume }}" aria-label="{{ stem.get_stem_type_display }} volume">
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <p class="stem-empty">No stems are attached to this track yet.</p>
+                  {% endif %}
+                </section>
                 
                 <!-- Share Buttons -->
-                <div class="share-buttons" style="margin-top: 10px;">
+                <div class="share-buttons">
                   {% with page_url=request.build_absolute_uri %}
                     <a id="shareFacebook"
                        href="https://www.facebook.com/sharer/sharer.php?u={{ page_url|urlencode }}"
-                       target="_blank" rel="noopener noreferrer">
-                       Share on Facebook
+                       target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook">
+                       <i class="fab fa-facebook-f" aria-hidden="true"></i>
                     </a>
                     <a id="shareX"
                        href="https://twitter.com/intent/tweet?url={{ page_url|urlencode }}&text={{ music_detail.title|add:' by '|add:music_detail.artist|urlencode }}"
-                       target="_blank" rel="noopener noreferrer">
-                       Share on X
+                       target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="Share on X">
+                       <i class="fab fa-twitter" aria-hidden="true"></i>
                     </a>
                     <a id="shareReddit"
                        href="https://www.reddit.com/submit?url={{ page_url|urlencode }}&title={{ music_detail.title|add:' by '|add:music_detail.artist|urlencode }}"
-                       target="_blank" rel="noopener noreferrer">
-                       Share on Reddit
+                       target="_blank" rel="noopener noreferrer" aria-label="Share on Reddit" title="Share on Reddit">
+                       <i class="fab fa-reddit-alien" aria-hidden="true"></i>
                     </a>
                   {% endwith %}
-                  <button id="copyLinkBtn" type="button">Copy Link</button>
-                  <button id="nativeShareBtn" type="button">Share</button>
+                  <button id="copyLinkBtn" type="button"><i class="fas fa-link" aria-hidden="true"></i> Copy Link</button>
+                  <button id="nativeShareBtn" type="button"><i class="fas fa-share" aria-hidden="true"></i> Share</button>
+                  {% if user.is_authenticated and music_detail.audio_file %}
+                    <a class="download-song-button" href="{% url 'music:download-music' music_detail.pk %}"><i class="fas fa-download" aria-hidden="true"></i> Download song</a>
+                  {% endif %}
                 </div>
                 
     </div>
@@ -134,6 +188,9 @@ document.addEventListener('DOMContentLoaded', function() {
           <tr>
               Meta Data
           </tr>
+          <tr><td><strong>Title:</strong></td><td>{{ music_detail.title }}</td></tr>
+          <tr><td><strong>Artist:</strong></td><td>{{ music_detail.artist }}</td></tr>
+          <tr><td><strong>Album:</strong></td><td>{{ music_detail.album }}</td></tr>
           <tr>
               <td><strong>Genre:</strong></td>
               <td>{{ music_detail.get_genre_display }}</td>
@@ -172,7 +229,15 @@ document.addEventListener('DOMContentLoaded', function() {
           </tr>
           <tr>
               <td><strong>BPM:</strong></td>
-              <td>{{ music_detail.bpm }}</td>
+              <td>{{ music_detail.bpm|default:music_detail.bpm2|default:'Not analyzed' }}</td>
+          </tr>
+          <tr>
+              <td><strong>Analysis status:</strong></td>
+              <td>{% if music_detail.analyzed %}Analyzed{% else %}Not analyzed{% endif %}</td>
+          </tr>
+          <tr>
+              <td><strong>Duration:</strong></td>
+              <td>{{ music_detail.duration|default:'Not measured' }}</td>
           </tr>
           <tr>
               <td><strong>Comment:</strong></td>
@@ -186,6 +251,8 @@ document.addEventListener('DOMContentLoaded', function() {
               <td><strong>Published Date:</strong></td>
               <td>{{ music_detail.up_date }}</td>
           </tr>
+          <tr><td><strong>Contact email:</strong></td><td>{{ music_detail.contact_email|default:'Not set' }}</td></tr>
+          <tr><td><strong>Audio file:</strong></td><td>{{ music_detail.audio_file.name|default:'Not attached' }}</td></tr>
       </table>
   </div>
   <div class="statistics">

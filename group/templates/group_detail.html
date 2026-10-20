@@ -1,224 +1,196 @@
 {% extends "home/base.html" %}
 {% load static %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'group/css/group_detail.css' %}">
+<link rel="stylesheet" href="{% static 'group/css/group_detail.css' %}?v=20260730-polish2">
 {% endblock %}
 
 {% block title %}
-<title>{{ group_detail.group_name }} - Profile</title>
-<meta name="description" content="{{ group_detail.summary|default:'Group information' }}">
+<title>{{ group_detail.group_name }} - Lab Munkz</title>
+<meta name="description" content="{{ group_detail.summary|default:'Group information'|truncatechars:155 }}">
 {% endblock %}
 
 {% block body_attrs %}
+    class="group-profile-body"
     {% if group_detail.background_image %}
-        style="background: url('{{ group_detail.background_image.url }}')"
+        style="--group-page-bg: url('{{ group_detail.background_image.url }}')"
     {% endif %}
 {% endblock %}
 
-{% block breadcrumb %} / <a href="{% url 'group:group' %}">Groups</a> / {{ group_detail.group_name }}{% endblock %}
-
 {% block content %}
-<div class="container">
-    <div class="card">
-        <!-- Group Banner -->
-        <div class="profile-banner"
+<div class="group-profile">
+    <section class="group-hero">
+        <div class="group-hero__image">
             {% if group_detail.logo %}
-                style="background-image: url('{{ group_detail.logo.url }}');"
+                <img src="{{ group_detail.logo.url }}" alt="{{ group_detail.group_name }}" loading="eager">
             {% elif group_detail.background_image %}
-                style="background-image: url('{{ group_detail.background_image.url }}');"
-            {% endif %}>
-            <div class="profile-pic-container">
+                <img src="{{ group_detail.background_image.url }}" alt="{{ group_detail.group_name }}" loading="eager">
+            {% else %}
+                <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ group_detail.group_name }}" loading="eager">
+            {% endif %}
+        </div>
+
+        <div class="group-hero__content">
+            <div class="group-mark">
                 {% if group_detail.button %}
-                    <img src="{{ group_detail.button.url }}" alt="{{ group_detail.group_name }} Logo" loading="lazy">
+                    <img src="{{ group_detail.button.url }}" alt="{{ group_detail.group_name }} logo" loading="lazy">
                 {% else %}
-                    <img src="{% static '/home/images/LMNlogo.jpg' %}" alt="{{ group_detail.group_name }} Logo" loading="lazy">
+                    <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ group_detail.group_name }} logo" loading="lazy">
                 {% endif %}
             </div>
-        </div>
-
-        <!-- Group Info -->
-        <div class="group-info">
-            <h1 class="group-name">{{ group_detail.group_name }}</h1>
-
-            <!-- Social & Contact Links -->
-            <div class="group-links">
-                {% if group_detail.group_url %} <a href="{{ group_detail.group_url }}" target="_blank">🌐 Website</a> {% endif %}
-                {% if group_detail.facebook_url %} <a href="{{ group_detail.facebook_url }}" target="_blank">📘 Facebook</a> {% endif %}
-                {% if group_detail.instagram_url %} <a href="{{ group_detail.instagram_url }}" target="_blank">📸 Instagram</a> {% endif %}
-                {% if group_detail.twitter_url %} <a href="{{ group_detail.twitter_url }}" target="_blank">🐦 Twitter</a> {% endif %}
-                {% if group_detail.youtube_url %} <a href="{{ group_detail.youtube_url }}" target="_blank">▶️ YouTube</a> {% endif %}
-                {% if group_detail.spotify_url %} <a href="{{ group_detail.spotify_url }}" target="_blank">🎵 Spotify</a> {% endif %}
-                {% if group_detail.apple_music_url %} <a href="{{ group_detail.apple_music_url }}" target="_blank">🍎 Apple Music</a> {% endif %}
-                {% if group_detail.soundcloud_url %} <a href="{{ group_detail.soundcloud_url }}" target="_blank">☁️ SoundCloud</a> {% endif %}
-                {% if group_detail.bandcamp_url %} <a href="{{ group_detail.bandcamp_url }}" target="_blank">🏕️ Bandcamp</a> {% endif %}
-                {% if group_detail.tidal_url %} <a href="{{ group_detail.tidal_url }}" target="_blank">🌊 Tidal</a> {% endif %}
-                {% if group_detail.shazam_url %} <a href="{{ group_detail.shazam_url }}" target="_blank">🔊 Shazam</a> {% endif %}
-                {% if group_detail.tiktok_url %} <a href="{{ group_detail.tiktok_url }}" target="_blank">🎵 TikTok</a> {% endif %}
+            <p class="group-kicker">Tucson hip-hop / Lab Munkz catalog</p>
+            <h1>{{ group_detail.group_name }}</h1>
+            {% if group_detail.summary %}
+                <p class="group-summary">{{ group_detail.summary }}</p>
+            {% endif %}
+            <div class="group-stats" aria-label="Group stats">
+                <div><strong>{{ group_member_list|length }}</strong><span>Members</span></div>
+                <div><strong>{{ group_album_list|length }}</strong><span>Albums</span></div>
+                <div><strong>{{ old_events|length }}</strong><span>Past Events</span></div>
             </div>
-            <p class="group-summary">{{ group_detail.summary }}</p>
+        </div>
+    </section>
+
+    <nav class="group-socials" aria-label="{{ group_detail.group_name }} links">
+        {% if group_detail.group_url %}<a href="{{ group_detail.group_url }}" target="_blank" rel="noopener"><i class="fas fa-globe"></i><span>Website</span></a>{% endif %}
+        {% if group_detail.facebook_url %}<a href="{{ group_detail.facebook_url }}" target="_blank" rel="noopener"><i class="fab fa-facebook"></i><span>Facebook</span></a>{% endif %}
+        {% if group_detail.instagram_url %}<a href="{{ group_detail.instagram_url }}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i><span>Instagram</span></a>{% endif %}
+        {% if group_detail.twitter_url %}<a href="{{ group_detail.twitter_url }}" target="_blank" rel="noopener"><i class="fab fa-twitter"></i><span>Twitter</span></a>{% endif %}
+        {% if group_detail.youtube_url %}<a href="{{ group_detail.youtube_url }}" target="_blank" rel="noopener"><i class="fab fa-youtube"></i><span>YouTube</span></a>{% endif %}
+        {% if group_detail.spotify_url %}<a href="{{ group_detail.spotify_url }}" target="_blank" rel="noopener"><i class="fab fa-spotify"></i><span>Spotify</span></a>{% endif %}
+        {% if group_detail.apple_music_url %}<a href="{{ group_detail.apple_music_url }}" target="_blank" rel="noopener"><i class="fab fa-apple"></i><span>Apple Music</span></a>{% endif %}
+        {% if group_detail.soundcloud_url %}<a href="{{ group_detail.soundcloud_url }}" target="_blank" rel="noopener"><i class="fab fa-soundcloud"></i><span>SoundCloud</span></a>{% endif %}
+        {% if group_detail.bandcamp_url %}<a href="{{ group_detail.bandcamp_url }}" target="_blank" rel="noopener"><i class="fab fa-bandcamp"></i><span>Bandcamp</span></a>{% endif %}
+        {% if group_detail.tidal_url %}<a href="{{ group_detail.tidal_url }}" target="_blank" rel="noopener"><i class="fas fa-ticket-alt"></i><span>Shows</span></a>{% endif %}
+        {% if group_detail.shazam_url %}<a href="{{ group_detail.shazam_url }}" target="_blank" rel="noopener"><i class="fas fa-volume-up"></i><span>Shazam</span></a>{% endif %}
+    </nav>
+
+    <section class="group-layout">
+        <div class="group-main">
+            <div class="section-heading">
+                <p class="group-kicker">Catalog</p>
+                <h2>Albums</h2>
+            </div>
+
+            <div class="album-list">
+                {% for album in group_album_list %}
+                <article class="album-card">
+                    <a href="{% url 'group:album-detail' album.id %}" class="album-card__art">
+                        {% if album.cover_art %}
+                            <img src="{{ album.cover_art.url }}" alt="{{ album.title }} cover" loading="lazy">
+                        {% else %}
+                            <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ album.title }} cover" loading="lazy">
+                        {% endif %}
+                    </a>
+                    <div class="album-card__body">
+                        <p>{{ album.release_date|date:"M j, Y" }}{% if album.total_tracks %} / {{ album.total_tracks }} tracks{% endif %}</p>
+                        <h3><a href="{% url 'group:album-detail' album.id %}">{{ album.title }}</a></h3>
+                        {% if album.description %}
+                            <span>{{ album.description|truncatewords:22 }}</span>
+                        {% endif %}
+                        <div class="album-card__links">
+                            <a href="{% url 'group:album-detail' album.id %}">Open album</a>
+                            {% if album.spotify_link %}<a href="{{ album.spotify_link }}" target="_blank" rel="noopener">Spotify</a>{% endif %}
+                            {% if album.apple_music_link %}<a href="{{ album.apple_music_link }}" target="_blank" rel="noopener">Apple Music</a>{% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <p class="empty-state">No albums loaded yet.</p>
+                {% endfor %}
+            </div>
         </div>
 
-        <div class="details-grid">
-        <!-- Members Section -->
-        <div id="members" class="tab-content">
-            <div class="business-card">
-                <h2>Members</h2>
-                <table width="100%" cellspacing="0" style="border-radius: 8%;">
-                    <tbody>
-                        {% if group_member_list %}
-                            {% for member in group_member_list %}
-                            <tr>
-                                {% if member.profile_pic %}
-                                <td style="width: 150px;">
-                                    <a class="album-art" style="color:black;font-weight:bold;" href="{% url 'munkz:artist-detail' member.pk %}">
-                                    <img src="{{ member.profile_pic.url }}" alt="{{ member.display_name }}">
-                                    </a> 
-                                </td>
-                                {% else %}
-                                <td style="width: 150px;">
-                                    <a class="album-art" style="color:black;font-weight:bold;" href="{% url 'munkz:artist-detail' member.pk %}">
-                                        <img src="{% static '/home/images/LMNlogo.jpg' %}" alt="Album Art">
-                                    </a> 
-                                </td>
-                                {% endif %}
-                                <td>
-                                <div class="album-card">
-                                    <a href="{% url 'munkz:artist-detail' member.pk %}" style="color:black;font-weight:bold;">
-                                        {{ member.get_full_name }}
-                                    </a>
-                                </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
+        <aside class="group-sidebar">
+            <section class="side-panel">
+                <div class="section-heading">
+                    <p class="group-kicker">Roster</p>
+                    <h2>Members</h2>
+                </div>
+                <div class="member-list">
+                    {% for member in group_member_list %}
+                    <a class="member-card" href="{% url 'munkz:artist-detail' member.pk %}">
+                        {% if member.profile_pic %}
+                            <img src="{{ member.profile_pic.url }}" alt="{{ member.display_name }}" loading="lazy">
                         {% else %}
-                            <tr>
-                                <td><p>No members </p>  </td>
-                                <td>in this </td>
-                                <td>group sorry!  </td>
-                            </tr>
+                            <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ member.display_name }}" loading="lazy">
                         {% endif %}
-                    </tbody>
-                </table>
-                
-                <!-- Contact Info -->
-                <div class="group-contact">
-                    <h3>Contact</h3>
-                    <p><strong>Manager:</strong> {{ group_detail.first_name }} {{ group_detail.last_name }}</p>
-                    <p><strong>Email:</strong>
-                        {% if group_detail.contact_email %}
-                            <a href="mailto:{{ group_detail.contact_email }}">{{ group_detail.contact_email }}</a>
-                        {% else %}Not provided{% endif %}
-                    </p>
-                    <p><strong>Phone:</strong> {{ group_detail.contact_phone|default:'Not provided' }}</p>
-                    <p><strong>Address:</strong><br>
-                        {{ group_detail.billing_address|default:'' }}<br>
-                        {{ group_detail.billing_address_city|default:'' }}{% if group_detail.billing_address_state %}, {{ group_detail.billing_address_state }}{% endif %} {{ group_detail.billing_address_zipcode|default:'' }}</p>
+                        <span>{{ member.display_name }}</span>
+                    </a>
+                    {% empty %}
+                    <p class="empty-state">No members loaded yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="side-panel">
+                <div class="section-heading">
+                    <p class="group-kicker">Booking</p>
+                    <h2>Contact</h2>
+                </div>
+                <dl class="contact-list">
+                    <div>
+                        <dt>Manager</dt>
+                        <dd>{{ group_detail.first_name }} {{ group_detail.last_name }}</dd>
+                    </div>
+                    {% if group_detail.contact_email %}
+                    <div>
+                        <dt>Email</dt>
+                        <dd><a href="mailto:{{ group_detail.contact_email }}">{{ group_detail.contact_email }}</a></dd>
+                    </div>
+                    {% endif %}
+                    {% if group_detail.contact_phone %}
+                    <div>
+                        <dt>Phone</dt>
+                        <dd>{{ group_detail.contact_phone }}</dd>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <dt>Base</dt>
+                        <dd>{{ group_detail.billing_address_city|default:"Tucson" }}{% if group_detail.billing_address_state %}, {{ group_detail.billing_address_state }}{% endif %}</dd>
+                    </div>
+                </dl>
+            </section>
+        </aside>
+    </section>
+
+    <section class="events-section">
+        <div class="section-heading">
+            <p class="group-kicker">Calendar</p>
+            <h2>Shows and Events</h2>
+        </div>
+
+        <div class="events-grid">
+            <div class="event-panel">
+                <h3>Upcoming</h3>
+                <div class="event-list">
+                    {% for event in upcoming_events %}
+                    <a href="{{ event.get_absolute_url }}" class="event-card">
+                        <time>{{ event.start|date:"M d, Y" }}</time>
+                        <strong>{{ event.title }}</strong>
+                        <span>{{ event.text|default:event.description }}</span>
+                    </a>
+                    {% empty %}
+                    <p class="empty-state">No upcoming events.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="event-panel">
+                <h3>Past</h3>
+                <div class="event-list">
+                    {% for event in old_events %}
+                    <a href="{{ event.get_absolute_url }}" class="event-card">
+                        <time>{{ event.start|date:"M d, Y" }}</time>
+                        <strong>{{ event.title }}</strong>
+                        <span>{{ event.text|default:event.description }}</span>
+                    </a>
+                    {% empty %}
+                    <p class="empty-state">No past events.</p>
+                    {% endfor %}
                 </div>
             </div>
         </div>
-
-        <!-- Albums -->
-        <div id="albums" class="tab-content">
-            <div class="business-card">
-                <h2>Albums</h2>
-                <table width="100%" cellspacing="0" style="border-radius: 8%;">
-                <tbody>
-                {% if group_album_list %}
-                    {% for album in group_album_list %}
-                        <tr>
-                        {% if album.cover_art %}
-                            <td style="width: 150px;">
-                            <a class="album-art" style="color:black;font-weight:bold;" href="{% url 'group:album-detail' album.id %}">
-                                <img src="{{ album.cover_art.url }}" alt="Album Art" loading="lazy">
-                            </a>
-                            </td>
-                        {% else %}
-                            <td style="width: 150px;">
-                            <a class="album-art" style="color:black;font-weight:bold;" href="{% url 'group:album-detail' album.id %}">
-                                <img src="{% static '/home/images/LMNlogo.jpg' %}" alt="Album Art" loading="lazy">
-                            </a>
-                            </td>
-                        {% endif %}
-                        <td>
-                            <div class="album-card">
-                                <a style="color:black;font-weight:bold;" href="{% url 'group:album-detail' album.id %}">
-                                    <h2>{{ album.title }}</h2>
-                                </a>
-                                <p>Released: {{ album.release_date }}</p>
-                                <div class="stream-links">
-                                    {% if album.spotify_link %}<a href="{{ album.spotify_link }}" target="_blank">Spotify</a>{% endif %}
-                                    {% if album.apple_music_link %} | <a href="{{ album.apple_music_link }}" target="_blank">Apple Music</a>{% endif %}
-                                </div>
-                            </div>
-                        </td>
-                        </tr>
-                    {% endfor %}
-                    {% else %}
-                    <tr>
-                        <td>There are no  </td>
-                        <td>album </td>
-                        <td>to list sorry!  </td>
-                    </tr>
-                {% endif %}
-                </tbody>
-                </table>
-            </div>
-        </div><!-- end details-grid -->
-         <!-- Events -->
-        <div id="events" class="tab-content">
-            <h2>Upcoming Events</h2>
-            <table class="tour-table" width="100%" cellspacing="0" style="border-radius: 8%;">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Event</th>
-                        <th>City</th>
-                        <th>State</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for event in upcoming_events %}
-                    <tr>
-                        <td style="width: 150px;">{{ event.start|date:"M d, Y" }}</td>
-                        <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
-                        <td>{{ event.project.jobsite.city|default:'' }}</td>
-                        <td>{{ event.project.jobsite.state|default:'' }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" class="event-note">No upcoming events.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-
-            <h2>Past Events</h2>
-            <table class="tour-table" width="100%" cellspacing="0" style="border-radius: 8%;">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Event</th>
-                        <th>City</th>
-                        <th>State</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for event in old_events %}
-                    <tr>
-                        <td style="width: 150px;">{{ event.start|date:"M d, Y" }}</td>
-                        <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
-                        <td>{{ event.project.jobsite.city|default:'' }}</td>
-                        <td>{{ event.project.jobsite.state|default:'' }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" class="event-note">No past events.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+    </section>
 </div>
-
 {% endblock %}
