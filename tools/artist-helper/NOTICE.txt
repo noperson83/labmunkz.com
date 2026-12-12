@@ -1,0 +1,44 @@
+Lab Munkz Helper 0.1.0 beta
+
+Windows x64 and Apple Silicon Mac source launchers. Python 3.11 is required.
+Intel Macs are not supported in this beta. Mac runtime testing is pending.
+This is not a signed Windows executable or a notarized Mac application.
+
+Extract the ZIP, then open Start-Windows.cmd or Start-Mac.command.
+The first setup installs CPU dependencies in your user account. It does not
+install a startup service. Keep the launcher folder to reopen the helper.
+The Mac launcher may need an explicit Open action in Finder for downloaded code.
+
+In your logged-in account, open https://labmunkz.com/music/helper/ and create a
+pairing code. Enter it in the helper, then click Start processing. Start a song
+job from its Lyrics & timing section. Keep the computer awake until it finishes.
+Generated lyrics are suggestions; review and save corrections before publishing.
+
+The helper only makes outbound HTTPS requests. Pairing credentials are stored
+in Windows Credential Manager or macOS Keychain when available. Disconnect a
+device on the website to revoke its token; Forget local pairing removes only
+this computer's stored credential. Pairings expire after 90 days.
+
+Song audio is downloaded to a temporary directory for processing and removed
+after success or failure. Results are uploaded to private song storage. Original
+recordings and playlists are not overwritten. A hard crash may leave temporary
+labmunkz-helper-* folders for later manual cleanup. Models are cached locally.
+
+CPU processing can be slow. Initial model downloads require internet access.
+There is no automatic paid API usage. Recognition of singing needs correction.
+After a disconnect lasting 15 minutes, a job expires rather than silently
+continuing with stale access. Start a new job to retry.
+
+Third-party components downloaded during setup retain their own licenses:
+Demucs (MIT): https://github.com/facebookresearch/demucs
+Faster-Whisper (MIT): https://github.com/SYSTRAN/faster-whisper
+PyTorch (BSD-style): https://github.com/pytorch/pytorch
+TorchAudio (BSD): https://github.com/pytorch/audio
+FFmpeg via imageio-ffmpeg: https://github.com/imageio/imageio-ffmpeg
+FFmpeg builds include GPL components: https://ffmpeg.org/legal.html
+Requests (Apache-2.0): https://requests.readthedocs.io/
+keyring (MIT): https://github.com/jaraco/keyring
+SoundFile (BSD-3-Clause): https://github.com/bastibe/python-soundfile
+
+The release ZIP contains source scripts, not copies of third-party binaries.
+Do not redistribute downloaded FFmpeg or model binaries without their licenses.

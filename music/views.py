@@ -190,9 +190,13 @@ def contact(request):
         form = ContactForm()
     return render(request, 'music/contact.html', {'form': form})
 
+@never_cache
 def MusicDeView(request, id):
+    from .edit_views import can_manage_audio
+    from .lyrics import sheet_for
     template_name = 'music_detail.html'
-    music_detail = AudioFile.objects.get(id=id) 
+    music_detail = get_object_or_404(AudioFile, pk=id)
+    lyric_sheet = sheet_for(music_detail)
     #client_job_list = Jobsite.objects.all().filter(job_client__company_name__contains=client_detail.company_name)
     
     return render(
@@ -200,6 +204,8 @@ def MusicDeView(request, id):
         template_name,
         context={
             'music_detail':music_detail,
+            'can_edit_lyrics': bool(music_detail.audio_file) and can_manage_audio(request.user, music_detail),
+            'published_lyrics': lyric_sheet.published_words if lyric_sheet and lyric_sheet.source_name == music_detail.audio_file.name else [],
             #'client_list':client_list
              }, 
     )

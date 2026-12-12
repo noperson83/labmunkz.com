@@ -1,0 +1,54 @@
+{% if published_lyrics %}
+<section class="lyric-public" aria-label="Lyrics">
+  <h2>Lyrics</h2>
+  <div class="lyric-reader" data-public-lyrics></div>
+  {{ published_lyrics|json_script:'publishedLyrics' }}
+</section>
+{% endif %}
+{% if can_edit_lyrics %}
+<section class="lyric-editor" id="lyricEditor" data-state="{% url 'music:lyric-state' music_detail.pk %}">
+  <div class="lyric-heading"><h2>Lyrics &amp; timing</h2><span class="lyric-badge">Artist workspace</span></div>
+  {% csrf_token %}
+  <div class="lyric-toolbar">
+    <label>Language <select id="lyricLanguage"><option value="en">English</option><option value="es">Spanish</option><option value="auto">Auto-detect</option></select></label>
+    <button type="button" id="lyricGenerate"><i class="fas fa-microphone" aria-hidden="true"></i> Generate from vocals</button>
+    <span id="lyricWorker" role="status">Checking processor...</span>
+    <a class="lyric-helper-link" href="{% url 'music:helper' %}" target="_blank" rel="noopener">My processing computers <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
+  </div>
+  <div id="lyricJobs" class="lyric-jobs" aria-live="polite"></div>
+  <div class="lyric-preview" aria-label="Timed lyric preview"><div id="lyricPreviewText">No timed lyrics yet</div></div>
+  <div class="lyric-transport">
+    <button type="button" id="lyricPlay" aria-label="Play lyric preview" title="Play lyric preview"><i class="fas fa-play" aria-hidden="true"></i></button>
+    <span id="lyricClock">0:00</span><input type="range" id="lyricSeek" min="0" max="0" step="0.01" value="0" aria-label="Lyric preview position">
+    <label>Audio <select id="lyricAudio"><option value="mix">Original mix</option><option value="vocals" disabled>Vocal stem</option></select></label>
+    <audio id="lyricVocalAudio" preload="none" hidden></audio>
+  </div>
+  <div class="lyric-toolbar">
+    <button type="button" id="lyricAdd"><i class="fas fa-plus" aria-hidden="true"></i> Add word</button>
+    <button type="button" id="lyricUndo" aria-label="Undo lyric edit" title="Undo" disabled><i class="fas fa-undo" aria-hidden="true"></i></button>
+    <button type="button" id="lyricRedo" aria-label="Redo lyric edit" title="Redo" disabled><i class="fas fa-redo" aria-hidden="true"></i></button>
+    <label class="lyric-import">Import timing JSON <input id="lyricImport" type="file" accept=".json,application/json"></label>
+  </div>
+  <div class="lyric-table-wrap" tabindex="0" aria-label="Editable word timings">
+    <table class="lyric-table"><thead><tr><th>Word / phrase</th><th>Start (s)</th><th>End (s)</th><th>Actions</th></tr></thead><tbody id="lyricRows"></tbody></table>
+    <p id="lyricEmpty">No words in this draft.</p>
+  </div>
+  <div class="lyric-save-bar">
+    <button type="button" id="lyricSave"><i class="fas fa-save" aria-hidden="true"></i> Save draft</button>
+    <button type="button" id="lyricPublish"><i class="fas fa-check" aria-hidden="true"></i> Publish lyrics</button>
+    <button type="button" id="lyricUnpublish" hidden>Unpublish</button>
+    <span id="lyricRevision"></span>
+  </div>
+  <p id="lyricStatus" role="status" aria-live="polite">Loading draft...</p>
+  <div class="lyric-exports">
+    <h3>Exports</h3>
+    <div class="lyric-toolbar">
+      <button type="button" id="lyricDownload"><i class="fas fa-download" aria-hidden="true"></i> Timing JSON</button>
+      <a href="{% url 'music:lyric-export' music_detail.pk 'srt' %}">SRT</a>
+      <a href="{% url 'music:lyric-export' music_detail.pk 'vtt' %}">VTT</a>
+      <select id="lyricVideoKind" aria-label="Video soundtrack"><option value="karaoke">Karaoke / instrumental</option><option value="teleprompter">Teleprompter / original mix</option></select>
+      <button type="button" id="lyricRender"><i class="fas fa-film" aria-hidden="true"></i> Create MP4</button>
+    </div>
+  </div>
+</section>
+{% endif %}

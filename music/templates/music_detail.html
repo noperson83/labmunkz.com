@@ -4,6 +4,7 @@
 {% block title %}
 <title>{{ music_detail.title }} - {{ music_detail.artist }} | Lab Munkz Ink</title>
 <link rel="stylesheet" href="{% static 'home/css/song-analysis.css' %}?v=20261019-2">
+<link rel="stylesheet" href="{% static 'home/css/lyric-editor.css' %}?v=20261212-1">
 <meta property="og:title" content="{{ music_detail.title }} by {{ music_detail.artist }}">
 <meta property="og:description" content="Listen to {{ music_detail.title }} from {{ music_detail.group_album }}">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
@@ -22,6 +23,7 @@
 <script src="{% static 'home/js/song-analysis.js' %}?v=20261019"></script>
 <script src="{% static 'home/js/metadata-sync.js' %}?v=20260815-metadata-2"></script>
 <script src="{% static 'home/js/stem-player.js' %}?v=20260815-stems-1"></script>
+<script src="{% static 'home/js/lyric-editor.js' %}?v=20261212-1" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const pageUrl = "{{ request.build_absolute_uri }}";
@@ -99,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function() {
     {% endif %}
     <div class="card-header">
                 <audio id="audioPlayer" controls hidden>
-                    <source src="{{ music_detail.audio_file.url }}" type="audio/mpeg">
+                    <source {% if music_detail.audio_file %}src="{{ music_detail.audio_file.url }}"{% endif %} type="audio/mpeg">
                     Your browser does not support the audio element.
                 </audio>
                 <div class="music-detail-player">
@@ -110,9 +112,9 @@ document.addEventListener('DOMContentLoaded', function() {
                       <img id="songArt" class="music-detail-art" src="{% static '/home/images/LMNlogo.jpg' %}" alt="Lab Munkz Network">
                     {% endif %}
                     <div class="music-detail-copy">
-                      <div id="songTitle"><h2>{{ music_detail.title }}</h2></div>
-                      <div class="title" id="songAlbum">{{ music_detail.group_album }}</div>
-                      <div class="music-detail-artist">{{ music_detail.artist }}</div>
+                      <div id="songTitle"><h1>{{ music_detail.title }}</h1></div>
+                      <div class="title" id="songAlbum">{% if music_detail.group_album %}<a href="{% url 'group:album-detail' music_detail.group_album_id %}">{{ music_detail.group_album }}</a>{% endif %}</div>
+                      <div class="music-detail-artist">{% if music_detail.group_album.group %}<a href="{% url 'group:group-detail' music_detail.group_album.group_id %}">{{ music_detail.artist }}</a>{% else %}{{ music_detail.artist }}{% endif %}</div>
                     </div>
                   </div>
                   <div class="music-detail-controls">
@@ -126,11 +128,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     <span>Volume</span>
                     <input type="range" class="custom-range" id="volumeBar" min="0" max="1" step="0.1" value="1">
                   </label>
-                  <button id="stemToggle" class="stem-toggle" type="button" aria-expanded="false" aria-controls="stemPlayer">
+                  {% if music_detail.stems.exists %}<button id="stemToggle" class="stem-toggle" type="button" aria-expanded="false" aria-controls="stemPlayer">
                     <i class="fas fa-layer-group" aria-hidden="true"></i> Stem player
-                  </button>
+                  </button>{% endif %}
                 </div>
-                <section id="stemPlayer" class="stem-player" hidden aria-label="Stem player">
+                {% if music_detail.stems.exists %}<section id="stemPlayer" class="stem-player" hidden aria-label="Stem player">
                   <div class="stem-player-heading">
                     <div><span class="metadata-sync-eyebrow">Multitrack</span><h3>Stem player</h3></div>
                     <button id="stemMasterPlay" type="button" aria-label="Play or pause stems"><i class="fas fa-play"></i></button>
@@ -157,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function() {
                   {% else %}
                     <p class="stem-empty">No stems are attached to this track yet.</p>
                   {% endif %}
-                </section>
+                </section>{% endif %}
                 
                 <!-- Share Buttons -->
                 <div class="share-buttons">
@@ -189,7 +191,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
                 
     </div>
-    <div id="video-presentation">
+    {% include 'music/lyric_editor.html' %}
+    <details class="lyric-technical"><summary>Track information</summary><div id="video-presentation">
       <table>
           <tr>
               Meta Data
@@ -258,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function() {
               <td>{{ music_detail.up_date }}</td>
           </tr>
           <tr><td><strong>Contact email:</strong></td><td>{{ music_detail.contact_email|default:'Not set' }}</td></tr>
-          <tr><td><strong>Audio file:</strong></td><td>{{ music_detail.audio_file.name|default:'Not attached' }}</td></tr>
+          {% if can_edit_lyrics %}<tr><td><strong>Audio file:</strong></td><td>{{ music_detail.audio_file.name|default:'Not attached' }}</td></tr>{% endif %}
       </table>
   </div>
   <div class="statistics">
@@ -280,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function() {
               <td>{{ music_detail.dls }}</td>
           </tr>
       </table>
-    </div>
+    </div></details>
   </div>
 </div>
 {% endblock %}

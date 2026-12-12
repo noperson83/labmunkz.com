@@ -1,0 +1,25 @@
+{% extends 'home/base.html' %}{% load static %}
+{% block title %}<title>Processing Computers | Lab Munkz</title><link rel="stylesheet" href="{% static 'home/css/lyric-editor.css' %}?v=20261212-1">{% endblock %}
+{% block content %}
+<main class="helper-page" id="helperPage" data-pair="{% url 'music:helper-pair' %}">
+  <h1>Lab Munkz Helper</h1>
+  <section><h2>Downloads</h2>
+    <p><a href="{% static 'downloads/labmunkz-helper-0.1.0.zip' %}" download><i class="fas fa-download" aria-hidden="true"></i> Windows / Mac helper 0.1.0 beta</a></p>
+    <p>Windows x64 / Apple Silicon Mac. Python 3.11 required. CPU edition.</p>
+    <p>Mac beta: runtime verification pending. Intel Mac support pending.</p>
+    <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python downloads <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
+  </section>
+  <section><h2>Pair a computer</h2>
+    <form id="helperPairForm">{% csrf_token %}
+      <label for="helperLabel">Computer name</label>
+      <div class="lyric-toolbar"><input id="helperLabel" maxlength="80" required autocomplete="off" placeholder="My studio computer"><button type="submit">Create pairing code</button></div>
+    </form>
+    <div id="helperPairResult" hidden><div class="helper-code"><input id="helperCode" readonly aria-label="One-time pairing code"><button id="helperCopy" type="button" title="Copy pairing code" aria-label="Copy pairing code"><i class="fas fa-copy" aria-hidden="true"></i></button></div><p id="helperExpiry"></p></div>
+    <p id="helperStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section><h2>My computers</h2>
+    {% for device in devices %}<div class="helper-device"><span><strong>{{ device.label }}</strong><br>{% if device.last_seen %}Last seen {{ device.last_seen|timesince }} ago{% else %}Not started{% endif %}<br>Pairing expires {{ device.expires_at|date:'M j, Y' }}</span><button type="button" data-revoke="{% url 'music:helper-revoke' device.pk %}"><i class="fas fa-unlink" aria-hidden="true"></i> Disconnect</button></div>{% empty %}<p>No computers paired.</p>{% endfor %}
+  </section>
+</main>
+{% endblock %}
+{% block scripter %}<script src="{% static 'home/js/lyric-helper.js' %}?v=20261212-1" defer></script>{% endblock %}

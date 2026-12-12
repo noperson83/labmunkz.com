@@ -1,0 +1,7 @@
+faster-whisper==1.2.1
+demucs==4.0.1
+imageio-ffmpeg==0.6.0
+soundfile==0.13.1
+requests==2.32.5
+keyring==25.7.0
+numpy>=1.26,<3

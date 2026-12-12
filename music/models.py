@@ -119,6 +119,64 @@ class AudioEdit(models.Model):
         ordering = ['-created_at']
 
 
+class LyricSheet(models.Model):
+    audio = models.OneToOneField(AudioFile, on_delete=models.CASCADE, related_name='lyric_sheet')
+    words = models.JSONField(default=list)
+    revision = models.PositiveIntegerField(default=0)
+    published_words = models.JSONField(default=list)
+    published_at = models.DateTimeField(null=True, blank=True)
+    source_name = models.CharField(max_length=180, blank=True)
+    source_hash = models.CharField(max_length=64, blank=True)
+    duration = models.FloatField(default=0)
+    vocals_path = models.CharField(max_length=240, blank=True)
+    instrumental_path = models.CharField(max_length=240, blank=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class LyricDevice(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    label = models.CharField(max_length=80)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    revoked = models.BooleanField(default=False)
+    running = models.BooleanField(default=False)
+    last_seen = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class LyricPairing(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=64, unique=True)
+    label = models.CharField(max_length=80)
+    expires_at = models.DateTimeField()
+
+
+class LyricJob(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sheet = models.ForeignKey(LyricSheet, on_delete=models.CASCADE, related_name='jobs')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    device = models.ForeignKey(LyricDevice, null=True, on_delete=models.SET_NULL)
+    kind = models.CharField(max_length=16, choices=[('transcribe', 'Transcribe'), ('karaoke', 'Karaoke'), ('teleprompter', 'Teleprompter')])
+    status = models.CharField(max_length=16, default='queued')
+    revision = models.PositiveIntegerField(default=0)
+    words = models.JSONField(default=list)
+    result_words = models.JSONField(default=list)
+    source_path = models.CharField(max_length=240)
+    source_hash = models.CharField(max_length=64)
+    language = models.CharField(max_length=8, default='en')
+    output_path = models.CharField(max_length=240, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    lease = models.UUIDField(null=True, blank=True)
+    heartbeat = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
 class Stem(models.Model):
     STEM_TYPES = (
         ('vocals', 'Vocals'),
