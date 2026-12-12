@@ -1,7 +1,11 @@
 {% if published_lyrics %}
 <section class="lyric-public" aria-label="Lyrics">
   <h2>Lyrics</h2>
-  <div class="lyric-reader" data-public-lyrics></div>
+  <div class="lyric-modes" role="group" aria-label="Lyric display">
+    <button type="button" data-lyric-mode="captions" aria-pressed="false"><i class="fas fa-closed-captioning" aria-hidden="true"></i> Captions</button>
+    <button type="button" data-lyric-mode="karaoke" aria-pressed="true"><i class="fas fa-microphone" aria-hidden="true"></i> Karaoke</button>
+  </div>
+  <div class="lyric-preview"><div class="lyric-reader" data-public-lyrics></div></div>
   {{ published_lyrics|json_script:'publishedLyrics' }}
 </section>
 {% endif %}
@@ -16,6 +20,10 @@
     <a class="lyric-helper-link" href="{% url 'music:helper' %}" target="_blank" rel="noopener">My processing computers <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
   </div>
   <div id="lyricJobs" class="lyric-jobs" aria-live="polite"></div>
+  <div class="lyric-modes" role="group" aria-label="Preview display">
+    <button type="button" data-lyric-mode="captions" aria-pressed="false"><i class="fas fa-closed-captioning" aria-hidden="true"></i> Captions</button>
+    <button type="button" data-lyric-mode="karaoke" aria-pressed="true"><i class="fas fa-microphone" aria-hidden="true"></i> Karaoke</button>
+  </div>
   <div class="lyric-preview" aria-label="Timed lyric preview"><div id="lyricPreviewText">No timed lyrics yet</div></div>
   <div class="lyric-transport">
     <button type="button" id="lyricPlay" aria-label="Play lyric preview" title="Play lyric preview"><i class="fas fa-play" aria-hidden="true"></i></button>

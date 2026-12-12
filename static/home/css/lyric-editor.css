@@ -8,7 +8,7 @@
 .lyric-heading h2, .lyric-public h2 { margin: 0; font-size: 24px; color: #ffe1a7; }
 .lyric-badge { color: #e9c381; font-size: 14px; }
 .lyric-toolbar, .lyric-save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
-.lyric-editor button, .lyric-editor select, .lyric-exports a {
+.lyric-editor button, .lyric-editor select, .lyric-exports a, .lyric-public button {
   min-height: 44px; padding: 8px 12px; border: 1px solid #9a7950; border-radius: 4px;
   color: #fff2d7; background: #31281f; font: inherit; font-size: 15px; cursor: pointer; letter-spacing: 0;
 }
@@ -21,8 +21,13 @@
 .lyric-import input { max-width: 230px; font-size: 13px; }
 .lyric-editor #lyricSave { background: #ddb16d; color: #20190f; }
 .lyric-editor #lyricWorker, .lyric-editor #lyricRevision { font-size: 13px; color: #dfcdb0; }
-.lyric-preview { min-height: 96px; padding: 18px; display: grid; place-items: center; background: #151513; color: #fff4df; border-radius: 4px; text-align: center; }
-#lyricPreviewText { font-size: 24px; line-height: 1.5; overflow-wrap: anywhere; }
+.lyric-modes { display: flex; gap: 0; margin: 14px 0 10px; }
+.lyric-modes button { border-radius: 0; }
+.lyric-modes button:first-child { border-radius: 4px 0 0 4px; }
+.lyric-modes button:last-child { border-radius: 0 4px 4px 0; }
+.lyric-modes button[aria-pressed="true"] { background: #ddb16d; color: #20190f; }
+.lyric-preview { min-height: 144px; padding: 18px; display: grid; place-items: center; background: #151513; color: #fff4df; border-radius: 4px; text-align: center; }
+#lyricPreviewText, .lyric-reader { font-size: 24px; line-height: 1.5; overflow-wrap: anywhere; max-width: 48ch; }
 #lyricPreviewText mark, .lyric-reader mark { color: #171511; background: #efc878; border-radius: 2px; }
 .lyric-transport { display: grid; grid-template-columns: 44px 44px minmax(60px, 1fr) auto; gap: 10px; align-items: center; margin: 12px 0; }
 .lyric-transport button { padding: 0; }
@@ -62,10 +67,9 @@
 .lyric-exports { border-top: 1px solid #66543a; margin-top: 14px; padding-top: 14px; }
 .lyric-exports h3 { font-size: 18px; margin: 0; color: #ffe1a7; }
 .lyric-exports a { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; }
-.lyric-reader { line-height: 2; font-size: 18px; white-space: pre-wrap; padding: 16px 0; }
-.lyric-reader span { cursor: pointer; }
+.lyric-reader { white-space: normal; }
 .lyric-technical summary { cursor: pointer; font-size: 18px; padding: 8px 0; }
-.lyric-editor :is(button, a, input, select):focus-visible { outline: 2px solid #f5ce82; outline-offset: 2px; }
+.lyric-editor :is(button, a, input, select):focus-visible, .lyric-public button:focus-visible { outline: 2px solid #f5ce82; outline-offset: 2px; }
 @media (max-width: 650px) {
   .lyric-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lyric-table, .lyric-table tbody { display: block; }
@@ -79,5 +83,5 @@
   .lyric-transport label { grid-column: 1 / -1; }
   .lyric-toolbar > label { max-width: 100%; }
   .lyric-table-wrap { max-height: 500px; }
-  #lyricPreviewText { font-size: 21px; }
+  #lyricPreviewText, .lyric-reader { font-size: 21px; }
 }

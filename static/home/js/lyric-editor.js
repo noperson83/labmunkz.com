@@ -1,18 +1,24 @@
 (() => {
   const mix = document.getElementById('audioPlayer');
+  const captions = window.LabMunkzCaptions;
+  function displayMode(container, onChange) {
+    container.querySelectorAll('[data-lyric-mode]').forEach(button => {
+      button.addEventListener('click', () => {
+        container.querySelectorAll('[data-lyric-mode]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+        onChange(button.dataset.lyricMode);
+      });
+    });
+  }
   const publicData = document.getElementById('publishedLyrics');
   if (mix && publicData) {
     const words = JSON.parse(publicData.textContent);
     const reader = document.querySelector('[data-public-lyrics]');
-    const spans = words.map(word => {
-      const span = document.createElement('span');
-      span.textContent = word.text + ' ';
-      reader.append(span);
-      return span;
-    });
-    mix.addEventListener('timeupdate', () => spans.forEach((span, i) => {
-      span.style.color = mix.currentTime >= words[i].start && mix.currentTime < words[i].end ? '#ffd587' : '';
-    }));
+    const cues = captions.group(words);
+    let mode = 'karaoke';
+    const draw = () => captions.draw(reader, cues, mix.currentTime, mode);
+    displayMode(reader.closest('.lyric-public'), value => { mode = value; draw(); });
+    mix.addEventListener('timeupdate', draw);
+    draw();
   }
   const root = document.getElementById('lyricEditor');
   if (!root || !mix) return;
@@ -22,10 +28,11 @@
   let words = [], revision = 0, dirty = false, duration = 0, loaded = false, busy = false;
   let undo = [], redo = [], selected = -1, stopAt = null, currentAudio = mix;
   let online = false;
+  let cues = [], mode = 'karaoke';
   const clone = value => JSON.parse(JSON.stringify(value));
   const time = value => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
   const status = (text, error=false) => { $('lyricStatus').textContent = text; $('lyricStatus').classList.toggle('is-error', error); };
-  function changed() { dirty = true; $('lyricRevision').textContent = `Revision ${revision} / unsaved changes`; }
+  function changed() { dirty = true; cues = captions.group(words); $('lyricRevision').textContent = `Revision ${revision} / unsaved changes`; status('Unsaved changes.'); }
   function checkpoint() { undo.push(clone(words)); if (undo.length > 30) undo.shift(); redo = []; }
   function controls() {
     root.querySelectorAll('input,select,button').forEach(el => { el.disabled = busy || !loaded; });
@@ -61,31 +68,36 @@
         input.type=key==='text'?'text':'number'; input.value=word[key];
         input.setAttribute('aria-label',`${key==='text'?'Word':key} ${i+1}`);
         if(key==='text') input.maxLength=120; else {input.min='0';input.max=String(duration);input.step='0.01';}
-        input.addEventListener('focus',()=>{selected=i;});
-        input.addEventListener('change',()=>{checkpoint(); words[i][key]=key==='text'?input.value:Number(input.value); changed();controls();preview();});
+        let editing = false;
+        input.addEventListener('focus',()=>{selected=i; editing=false;});
+        const update = () => {
+          const value = key==='text' ? input.value : Number(input.value);
+          if (words[i][key] === value) return;
+          if (!editing) { checkpoint(); editing=true; }
+          words[i][key]=value; changed(); controls(); preview();
+        };
+        input.addEventListener('input', update);
+        input.addEventListener('change', update);
         td.append(input);row.append(td);
       }
       const actions=document.createElement('td'), bar=document.createElement('div');bar.className='lyric-row-actions';
       bar.append(button('play',`Preview word ${i+1}`,()=>{selected=i; currentAudio.currentTime=word.start; stopAt=word.end; currentAudio.play().catch(()=>status('Audio could not start.',true));}),
-        button('step-backward',`Set start ${i+1} to playhead`,()=>{checkpoint();word.start=Number(currentAudio.currentTime.toFixed(3));changed();render();}),
-        button('step-forward',`Set end ${i+1} to playhead`,()=>{checkpoint();word.end=Number(currentAudio.currentTime.toFixed(3));changed();render();}),
+        button('step-backward',`Set word ${i+1} start to current playback time`,()=>{checkpoint();word.start=Number(currentAudio.currentTime.toFixed(3));changed();render();}),
+        button('step-forward',`Set word ${i+1} end to current playback time`,()=>{checkpoint();word.end=Number(currentAudio.currentTime.toFixed(3));changed();render();}),
         button('trash',`Delete word ${i+1}`,()=>{checkpoint();words.splice(i,1);changed();render();}));
       actions.append(bar);row.append(actions);rows.append(row);
     });
-    $('lyricRows').replaceChildren(rows);$('lyricEmpty').hidden=words.length>0;controls();preview();
+    cues=captions.group(words);$('lyricRows').replaceChildren(rows);$('lyricEmpty').hidden=words.length>0;controls();preview();
   }
   function preview() {
     const t=currentAudio.currentTime;
     const index=words.findIndex(w=>t>=w.start && t<w.end);
-    const center=index>=0?index:Math.max(0,words.findIndex(w=>w.start>t));
-    const line=words.slice(Math.max(0,center-3),center+6);
-    const fragment=document.createDocumentFragment();
-    line.forEach(word=>{const node=document.createElement(t>=word.start&&t<word.end?'mark':'span');node.textContent=word.text+' ';fragment.append(node);});
-    $('lyricPreviewText').replaceChildren(fragment);
+    captions.draw($('lyricPreviewText'),cues,t,mode);
     if(!words.length) $('lyricPreviewText').textContent='No timed lyrics yet';
     $('lyricClock').textContent=time(t);$('lyricSeek').value=t;
     [...$('lyricRows').children].forEach((row,i)=>row.classList.toggle('is-current',i===index));
   }
+  displayMode(root, value => {mode=value;preview();});
   for(const audio of [mix,$('lyricVocalAudio')]) {
     audio.addEventListener('play',()=>{(audio===mix?$('lyricVocalAudio'):mix).pause();currentAudio=audio;$('lyricAudio').value=audio===mix?'mix':'vocals';$('lyricPlay').innerHTML='<i class="fas fa-pause" aria-hidden="true"></i>';$('lyricPlay').setAttribute('aria-label','Pause lyric preview');});
     audio.addEventListener('pause',()=>{if(audio===currentAudio){$('lyricPlay').innerHTML='<i class="fas fa-play" aria-hidden="true"></i>';$('lyricPlay').setAttribute('aria-label','Play lyric preview');}});

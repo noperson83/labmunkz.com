@@ -4,7 +4,7 @@
 {% block title %}
 <title>{{ music_detail.title }} - {{ music_detail.artist }} | Lab Munkz Ink</title>
 <link rel="stylesheet" href="{% static 'home/css/song-analysis.css' %}?v=20261019-2">
-<link rel="stylesheet" href="{% static 'home/css/lyric-editor.css' %}?v=20261212-1">
+<link rel="stylesheet" href="{% static 'home/css/lyric-editor.css' %}?v=20261212-2">
 <meta property="og:title" content="{{ music_detail.title }} by {{ music_detail.artist }}">
 <meta property="og:description" content="Listen to {{ music_detail.title }} from {{ music_detail.group_album }}">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
@@ -23,7 +23,8 @@
 <script src="{% static 'home/js/song-analysis.js' %}?v=20261019"></script>
 <script src="{% static 'home/js/metadata-sync.js' %}?v=20260815-metadata-2"></script>
 <script src="{% static 'home/js/stem-player.js' %}?v=20260815-stems-1"></script>
-<script src="{% static 'home/js/lyric-editor.js' %}?v=20261212-1" defer></script>
+<script src="{% static 'home/js/lyric-captions.js' %}?v=20261212-2" defer></script>
+<script src="{% static 'home/js/lyric-editor.js' %}?v=20261212-2" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const pageUrl = "{{ request.build_absolute_uri }}";

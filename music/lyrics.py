@@ -118,8 +118,17 @@ def timestamp(value, separator=','):
 
 def subtitles(words, webvtt=False):
     blocks = ['WEBVTT\n'] if webvtt else []
-    for index, word in enumerate(words, 1):
-        text = word['text'].replace('-->', '- >').replace('<', '[').replace('>', ']')
+    groups, line, length = [], [], 0
+    for word in words:
+        if line and (len(line) >= 8 or length + len(word['text']) > 48 or word['start'] - line[-1]['end'] > 1.2):
+            groups.append(line)
+            line, length = [], 0
+        line.append(word)
+        length += len(word['text']) + 1
+    if line:
+        groups.append(line)
+    for index, line in enumerate(groups, 1):
+        text = ' '.join(word['text'] for word in line).replace('-->', '- >').replace('<', '[').replace('>', ']')
         sep = '.' if webvtt else ','
-        blocks.append(f'{index}\n{timestamp(word["start"], sep)} --> {timestamp(word["end"], sep)}\n{text}\n')
+        blocks.append(f'{index}\n{timestamp(line[0]["start"], sep)} --> {timestamp(line[-1]["end"], sep)}\n{text}\n')
     return '\n'.join(blocks)

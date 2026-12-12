@@ -94,6 +94,19 @@ class LyricsTests(TestCase):
             with self.assertRaises(EditError):
                 validate_words(rows, 3)
 
+    def test_subtitles_use_phrases_and_break_at_silence(self):
+        words = WORDS + [{'text': '<next>', 'start': 4, 'end': 5}]
+        srt = subtitles(words)
+        self.assertIn('00:00:00,200 --> 00:00:02,000\nPrivate draft music', srt)
+        self.assertIn('00:00:04,000 --> 00:00:05,000\n[next]', srt)
+        self.assertEqual(srt.count(' --> '), 2)
+        self.assertTrue(subtitles(words, True).startswith('WEBVTT'))
+
+    def test_subtitles_limit_phrase_length(self):
+        words = [{'text': 'word', 'start': i, 'end': i + .5} for i in range(10)]
+        self.assertEqual(subtitles(words).count(' --> '), 2)
+        self.assertEqual(subtitles([]), '')
+
     def test_exports_and_vocal_ranges_are_private(self):
         sheet = self.saved()
         private_path('test-vocal.mp3').write_bytes(self.source.read_bytes())
