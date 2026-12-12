@@ -1,11 +1,15 @@
 from django.urls import path, re_path
 from django.conf.urls.static import static
 from django.conf import settings
-from . import views
+from . import views, booking, booking_intake
 from django.urls import re_path as url
 
 app_name = 'group'
 urlpatterns = [
+    path('<int:pk>/booking/inbox/', booking_intake.booking_intake, name='booking-intake'),
+    path('<int:pk>/booking/inbox/<int:inquiry_id>/', booking_intake.booking_intake, name='edit-booking-inquiry'),
+    path('<int:pk>/booking/', booking.booking, name='booking'),
+    path('<int:pk>/booking/settings/', booking.manage_booking, name='manage-booking'),
     path('', views.group, name='group'),
     path('grouplist/', views.GroupListView.as_view(), name='group-list'),  
     re_path(r'^group-detail/(?P<id>\d+)$', views.GroupDeView, name='group-detail'),

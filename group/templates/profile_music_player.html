@@ -1,0 +1,22 @@
+            {% if hero_tracks %}
+            <section class="group-hero-player" aria-label="Listen to {{ player_name }}">
+                <label for="group-hero-track">Listen to {{ player_name }} <span class="hero-track-count">· {{ hero_tracks|length }} tracks</span></label>
+                <select id="group-hero-track">
+                    {% for track in hero_tracks %}<option value="{{ track.audio_file.url }}">{{ track.title }}{% if track.group_album %} · {{ track.group_album.title }}{% endif %}</option>{% endfor %}
+                </select>
+                <audio id="group-hero-audio" controls controlslist="nodownload noremoteplayback" disableRemotePlayback preload="none" src="{{ hero_tracks.0.audio_file.url }}" aria-label="Play selected track"></audio>
+                <div id="group-hero-actions" hidden>
+                    <div class="hero-player-buttons">
+                        <button id="group-hero-play" type="button">Play</button>
+                        <button id="group-hero-next" type="button">Next</button>
+                        <button id="group-hero-shuffle" type="button" aria-pressed="false">Shuffle</button>
+                    </div>
+                    <div class="hero-player-progress">
+                        <span id="group-hero-time">0:00</span>
+                        <input id="group-hero-seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="Track position" disabled>
+                        <span id="group-hero-duration">0:00</span>
+                    </div>
+                </div>
+                <p id="group-hero-player-status" role="status" hidden>This track couldn't load. Try another track.</p>
+            </section>
+            {% endif %}

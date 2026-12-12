@@ -1,0 +1,14 @@
+{% extends "home/base.html" %}
+{% block content %}
+<main class="booking-intake">
+<style>
+.booking-intake{max-width:1050px;margin:24px auto;padding:16px;color:#251b15;font-family:system-ui,sans-serif}.booking-intake a{color:#07575f}.booking-intake .intake-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.booking-intake section,.booking-intake header{background:#fff8eb;padding:18px;border-radius:10px;margin-bottom:16px}.booking-intake input,.booking-intake select,.booking-intake textarea{display:block;max-width:100%;width:100%;box-sizing:border-box}.booking-intake li{margin-bottom:12px;overflow-wrap:anywhere}@media(max-width:720px){.booking-intake .intake-layout{grid-template-columns:1fr}}
+</style>
+<header><a href="{% url 'munkz:artist-dashboard' %}">← Artist dashboard</a> · <a href="{% url 'group:manage-booking' group.pk %}">Booking settings</a><h1>Booking inbox · {{ group.group_name }}</h1><p>Log inquiries from email, messages, calls, or notes. Entries are private. Saving a record does not send a reply or change the show calendar.</p></header>
+<div class="intake-layout">
+<section><h2>{% if editing %}Edit inquiry{% else %}Log an inquiry{% endif %}</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save inquiry</button></form>
+{% if editing %}<p><a href="{% url 'group:booking-intake' group.pk %}">Cancel editing</a></p>{% endif %}</section>
+<section><h2>Recent inquiries</h2><ul>{% for entry in inquiries %}<li><a href="{% url 'group:edit-booking-inquiry' group.pk entry.pk %}">{{ entry.event_name }}</a><br>{{ entry.get_status_display }} · {{ entry.get_source_display }}{% if entry.requested_date %} · {{ entry.requested_date|date:'M j, Y' }}{% endif %}</li>{% empty %}<li>No inquiries logged yet.</li>{% endfor %}</ul></section>
+</div></main>
+{% endblock %}

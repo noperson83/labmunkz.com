@@ -1,0 +1,11 @@
+{% extends "home/base.html" %}
+{% block content %}
+<main style="max-width:680px;margin:24px auto;background:#fff8eb;color:#251b15;padding:24px;border-radius:10px">
+<a href="{% url 'munkz:artist-dashboard' %}">← Artist dashboard</a>
+<p><a href="{% url 'group:booking-intake' group.pk %}">Booking inbox</a></p>
+<h1>Booking settings · {{ group.group_name }}</h1>
+<p>Choose how visitors should contact the group and list the dates you're open to booking. Existing calendar events block those dates.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save booking settings</button></form>
+{% if config.enabled %}<p><a href="{% url 'group:booking' group.pk %}">View public booking page</a></p>{% endif %}
+</main>
+{% endblock %}

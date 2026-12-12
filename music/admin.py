@@ -9,11 +9,12 @@ class StemInline(admin.TabularInline):
 
 
 class AudioFileAdmin(admin.ModelAdmin):
-    list_display = ('title', 'artist', 'album', 'genre', 'group_album', 'track_number', 'munk', 'up_date')
+    list_display = ('title', 'artist', 'album', 'genre', 'group_album', 'track_number', 'munk', 'is_playlist_hidden', 'up_date')
+    list_filter = ('is_playlist_hidden',)
     
     fieldsets = [
         (None,               {'fields': ['title', 'artist', 'album', 'genre', 'group_album', 'track_number', 'munk', 'contact_email', 'up_date']}),
-        ('file',             {'fields': ['audio_file', 'album_art']}),
+        ('file',             {'fields': ['audio_file', 'album_art', 'is_playlist_hidden']}),
         ('information',      {'fields': ['year', 'comment', 'composer', 'lyrics', 'album_artist', 
                                          'disc_number', 'publisher', 'original_artist', 'encoded_by', 
                                          'discript', 'rms_list', 'rms_bass', 'rms_mid', 'rms_treble', 'heard','likes', 'nots', 'dls'], 'classes': ['collapse']}),

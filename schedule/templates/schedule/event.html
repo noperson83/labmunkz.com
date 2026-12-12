@@ -1,11 +1,23 @@
 {% extends "home/base.html" %}
 {% load i18n scheduletags %}
 
-{% block title %}<title>Day event details</title>{% endblock %}
+{% block title %}<title>{{ event.title }}</title>{% endblock %}
 
 {% block breadcrumb %} / <a href="{% url 'schedule:schedule' %}">Schedule</a> / Day event detail{% endblock %}
 
 {% block content %}
+{% if event.pk == 11 and event.visibility == 'public' %}
+<style>
+.js-show{max-width:880px;margin:32px auto;padding:0 16px;color:#271c16;font:1rem/1.55 system-ui,sans-serif}.js-show a{color:inherit}.js-show-card{background:#fff8eb;border:1px solid #dac9b6;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px #0004}.js-show-hero{background:#281c18;color:#fff8eb;padding:clamp(22px,5vw,52px)}.js-show-hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:.3em 0}.js-show-kicker{color:#ffcb73;text-transform:uppercase;font-weight:750;letter-spacing:.06em}.js-show-body{padding:clamp(18px,4vw,34px)}.js-show-actions{display:flex;gap:10px;flex-wrap:wrap}.js-show-actions a{display:inline-block;border:1px solid #07575f;border-radius:6px;padding:9px 13px;color:#07575f;font-weight:700}.js-show-actions a:first-child{background:#07575f;color:white}
+</style>
+<main class="js-show"><article class="js-show-card">
+<header class="js-show-hero"><p class="js-show-kicker">Past show · Brooklyn, NY</p><h1>Jivin Scientists at secretPour</h1><p>With special guest Cash Lansky</p></header>
+<div class="js-show-body"><h2>Show details</h2>
+<p><time datetime="2026-09-14">Monday, September 14, 2026</time><br>secretPour · Brooklyn, NY</p>
+<nav class="js-show-actions" aria-label="Show links"><a href="{% url 'group:booking' 1 %}?month=2026-09">View September calendar</a><a href="{% url 'group:group-detail' 1 %}">Jivin Scientists</a></nav>
+</div></article></main>
+{% else %}
+
 
     {% if request.user.staff %}
 <div class="row">
@@ -136,4 +148,5 @@
     </div>
   </div>
 </div>
+{% endif %}
 {% endblock %}

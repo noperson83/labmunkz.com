@@ -6,6 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import FileResponse, HttpResponse
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import never_cache
 
 from django.core.mail import send_mail
 from django.contrib import messages
@@ -166,7 +167,7 @@ def analyze_audio(request, pk):
 
 def MusicHomeView(request):
     template = 'music_home.html'
-    music_list = AudioFile.objects.all().order_by("-artist", "group_album", "track_number").prefetch_related('munk') # Assuming you have a ForeignKey to an Artist model
+    music_list = AudioFile.objects.filter(is_playlist_hidden=False).order_by("-artist", "group_album", "track_number").prefetch_related('munk') # Assuming you have a ForeignKey to an Artist model
     album_list = Album.objects.all().order_by('-release_date')
 
     return render(request, template, {'music_list':music_list, 'album_list': album_list})
@@ -204,6 +205,7 @@ def MusicDeView(request, id):
     )
 
 @login_required
+@never_cache
 def download_music(request, id):
     music_detail = get_object_or_404(AudioFile, id=id)
     if not music_detail.audio_file:

@@ -1,0 +1,18 @@
+.home-feed .post {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.home-feed .post-gallery {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.home-feed .post-gallery img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+}

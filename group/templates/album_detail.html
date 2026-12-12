@@ -107,7 +107,7 @@
               {% endif %}
             </tr>
             <tr>
-              <td><a href="/shop/product/ravens-nest/"><button class="add-to-cart-btn">Buy Now:</button></a></td>
+              <td>{% if album_detail.group_id == 1 %}<a href="https://store.strangefamousrecords.com/collections/jivin-scientists" class="add-to-cart-btn" target="_blank" rel="noopener">Jivin Scientists Merch</a>{% else %}<a href="/shop/product/ravens-nest/"><button class="add-to-cart-btn">Buy Now:</button></a>{% endif %}</td>
               <td></td>
             </tr>
             <tr>

@@ -1,0 +1,43 @@
+{% extends 'home/lovato_apps_base.html' %}
+{% block title %}Poppit Buzzer 3000 Privacy Policy | Lovato Technologies LLC{% endblock %}
+{% block description %}How Poppit Buzzer 3000 handles game data, age choices, ads, and purchases.{% endblock %}
+{% block support_email %}lovatotechno@gmail.com{% endblock %}
+{% block content %}
+<article class="policy">
+  <p class="eyebrow">Lovato Technologies LLC / Privacy</p>
+  <h1>Poppit Buzzer 3000 Privacy Policy</h1>
+  <p>Updated November 30, 2026</p>
+  <p><a href="{% url 'home:poppit_home' %}">Back to Poppit Buzzer 3000</a></p>
+  <p>This policy covers Poppit Buzzer 3000 from Lovato Technologies LLC. Ad behavior and privacy controls vary by platform and build.</p>
+
+  <h2>Game data, photos, and watch themes</h2>
+  <p>You can play without a Lovato account. The app stores progress, records, and preferences on your device. It does not send game records to Lovato. If you select a background photo, the app uses it for your background and does not upload it to Lovato or the advertising service. Removing the background in Poppit leaves the original photo in your photo library.</p>
+  <p>Where phone-to-watch theme sync is supported, the selected palette and an update timestamp are sent through the platform's paired-device service. Background photos, age-group choices, and payment details are outside that sync.</p>
+
+  <h2>Age group and ad privacy</h2>
+  <p>Android builds with age controls offer four choices: under 13, 13&ndash;15, 16&ndash;17, and 18 and over. Newer Apple builds with ad-privacy controls offer under 13, 13&ndash;17, and 18 and over. No date of birth is requested, and no option is preselected. The app stores the choice on your device and uses it to determine which privacy protections apply. You can change it in Settings or select &ldquo;Not now&rdquo; and keep playing. The app sends applicable privacy settings to Google, without sending the selected age-group label.</p>
+  <p>On Android, the age-group preference is excluded by the app's cloud backup and device-transfer rules. On newer Apple builds with these controls, the app marks the age-choice storage folder for exclusion from device backups.</p>
+  <p><strong>Android.</strong> The app starts the banner flow only after you choose an age group and your purchase status and ad preference allow it. It uses Google's User Messaging Platform to update privacy information and show any required form before allowing ads. The app marks under-18 users as under the age of consent in that privacy flow. Banner requests use Google settings for child-directed treatment, non-personalized ads, and general-audience ad content. Android builds with this flow remove advertising-ID permission and require the Mobile Ads SDK to confirm the publisher first-party ID is disabled before showing banners.</p>
+  <p><strong>Newer Apple builds with ad-privacy controls.</strong> The app starts the banner flow only if you choose 18 and over and your purchase status and ad preference allow it. It updates privacy information and shows any required Google form before requesting ads. Poppit requests child-directed treatment, non-personalized ads, and general-audience ad content. It instructs Google's ad SDK to disable the publisher first-party ID.</p>
+  <p><strong>Apple builds with Limited Ads.</strong> These builds additionally request Google's Limited Ads mode for banners. Limited Ads restricts personalization and features that depend on local identifiers, including remarketing, frequency capping, and conversion tracking. Service data is still involved: Google's SDK and ads may be cached on your device, and IP addresses are used to deliver ads. With programmatic Limited Ads enabled, cookies or local storage used only to detect invalid traffic may also be used for fraud prevention. See <a href="https://support.google.com/admob/answer/10105530">Google's Limited Ads explanation</a>. Earlier Apple test builds, including build 6, did not enforce Limited Ads mode; their non-personalized ad settings alone did not provide all of these restrictions.</p>
+  <p>If the privacy update fails or Google does not allow ad requests, gameplay continues without a banner. Settings offers &ldquo;Ad privacy choices&rdquo; when the option applies. It can remain available after you buy Remove Ads, so you can manage earlier choices. On supported Apple builds, opening this option can contact Google's privacy service even when the app is not requesting banners.</p>
+
+  <h2>Advertising and service data</h2>
+  <p>Ad-enabled production phone builds can show live Google AdMob banners on the results screen. New development and internal demo builds use test banners. The earlier Apple TestFlight build 0.3.0 (3) can show demo banners with Google's child-directed and general-audience settings. That build predates the Apple age-group and consent controls described here.</p>
+  <p>When advertising or privacy services are used, Google may process your IP address and inferred general location, available device or app identifiers, app and ad interactions, and diagnostic information such as crash or performance data. Google uses this information to operate the privacy service, deliver and measure ads, analyze performance, and prevent fraud. Demo and non-personalized ads can still involve service data. Available data and uses depend on the build and advertising mode, including the Limited Ads restrictions above. See <a href="https://policies.google.com/privacy">Google's privacy policy</a> and Google's Mobile Ads SDK disclosures for <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Android</a> and <a href="https://developers.google.com/admob/ios/privacy/data-disclosure">iOS</a>.</p>
+
+  <h2>Remove Ads</h2>
+  <p>Where offered, the optional one-time purchase is processed by Google Play or Apple. Poppit reads purchase status through the store. You can use Restore Purchases with the same store account to recover your purchase. Lovato does not receive your payment-card details through the app. The stores manage payment and transaction records under their own policies. See <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a> and Google's policy linked above.</p>
+  <p>With Remove Ads, ads are off by default. In builds with the <strong>Show ads</strong> setting, you can turn it on in Settings to allow ads again. You can turn it off at any time and keep your purchase either way. Poppit saves your choice on your device. Restoring the same purchase on that device keeps your saved choice. The platform's age, privacy and ad restrictions still apply when you turn Show ads on.</p>
+
+  <h2>Children and privacy requests</h2>
+  <p>Children can play without a Lovato account. A parent or guardian can contact us about information shared with us. If you email us, we use your address and message to respond and retain the correspondence as needed to handle the request and related obligations.</p>
+
+  <h2>Retention and deletion</h2>
+  <p>Local records and preferences remain on your device until you change or remove them, clear app data where supported, or uninstall Poppit. Remove the app's data separately from each phone or watch you use. Your device or cloud provider manages any separate backups.</p>
+  <p>You can email us to request access to or deletion of information you have sent to Lovato. Uninstalling Poppit or buying Remove Ads does not erase Google's or Apple's records. For data held by those providers, use <a href="https://myaccount.google.com/data-and-privacy">Google's data and privacy controls</a>, <a href="https://privacy.apple.com/">Apple's privacy request portal</a>, or the contact options in their privacy policies. Store transaction and other service records may be retained under their own policies.</p>
+
+  <h2>Contact</h2>
+  <p>Email <a href="mailto:lovatotechno@gmail.com">lovatotechno@gmail.com</a> with privacy questions or requests. We will post updates to this policy on this page.</p>
+</article>
+{% endblock %}

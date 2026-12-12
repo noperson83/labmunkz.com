@@ -1,0 +1,45 @@
+{% load static %}
+<article class="lp-post lp-pinned" id="welcome">
+    <div class="lp-pin-label"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned post</div>
+    <header class="lp-post-heading"><img class="lp-avatar" src="{% static 'home/images/labmunkz-network-mark.png' %}" alt="" width="44" height="44"><div><h3>Lab Munkz</h3><span class="lp-muted">Tucson, Arizona</span></div></header>
+    <div class="lp-post-copy">
+        <h2>Underground music, art, and live experiments.</h2>
+        <p>Loopers, guitars, turntables, poetry, visuals, and fearless vocals from the LabMunkz collective.</p>
+        {% if site_promotion and site_promotion != 'Default Promotion' %}<p class="lp-promotion">{{ site_promotion }}</p>{% endif %}
+        <div class="lp-welcome-links"><a href="{% url 'music:music' %}"><i class="fas fa-play" aria-hidden="true"></i> Listen now</a><a href="{% url 'shop:shop' %}">Shop the art <i class="fas fa-arrow-right" aria-hidden="true"></i></a><a href="{% url 'home:subscribe' %}">Subscribe</a></div>
+        <details class="lp-details"><summary>More from Lab Munkz</summary>
+            <p>LabMunkzInk is an experiment in poetry, rhythm, and art. The sound blends old-school hip-hop foundations with live tools, mobile production, and experimental performance.</p>
+            <div class="lp-video"><iframe loading="lazy" src="https://www.youtube.com/embed/j638DFcmCI4" title="LabMunkzInk live" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+            <p>DJ Captain Antenna is featured in Pushing Buttons, Tucson's rapidly expanding hip-hop scene that includes creators from every corner of music.</p>
+            <div class="lp-video"><iframe loading="lazy" src="https://www.youtube.com/embed/4gCKruPbB5M" title="Tucson visual" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+            <div class="lp-text-links"><a href="https://www.tucsonweekly.com/tucson/labmunkzink-almanac/Content?oid=3906756" target="_blank" rel="noopener">Tucson Weekly review</a><a href="https://goo.gl/mSYrph" target="_blank" rel="noopener">Subba-Culcha review</a></div>
+        </details>
+        <details class="lp-details"><summary>Words &amp; visuals</summary>
+            <div class="lp-video"><iframe loading="lazy" src="https://www.youtube.com/embed/rmd8-ucgHRQ" title="3 Layers of One takes" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+            <p class="lp-lyric">You are the last, forgotten broadcast.
+stars are us. we have fallen.
+eldest ancestor, shape shifter meteor.
+laughing impression.
+stereotype nonbeliever.
+faith sealer... no ribbon... no ink.
+EYE never blink.
+
+all together now
+time to rethink
+reanimate the animator
+deflower the armor.
+jackhammer vernacular
+massacre outdated
+attempted assassination.
+ZION sun hold a flame to the candle.
+IMPRESSIONABLE powerful
+TRANSMITTABLE
+for you to believe...</p>
+            <p>Connected the universe is just a verse disguised as an adverse curse. Realm is vacant. Persistent enlightenment is the reassignment for you to believe.</p>
+            <p class="lp-lyric">You are the last falling star
+savior memoir avatar
+you are the last of that dying breed
+for you to believe...</p>
+        </details>
+    </div>
+</article>

@@ -1,12 +1,13 @@
 {% extends "home/base.html" %}
 {% load static %}
 {% block title %}<title id="songTitle2">Music Home - Press Play</title>{% endblock %}
+{% block body_attrs %} class="music-listen-page"{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'home/css/music-listen.css' %}?v=20261211-listen-1">{% endblock %}
 {% block breadcrumb %} / <a href="{% url 'music:music' %}">Music</a> / List
   {% if request.user.is_staff %} /<a href="{% url 'music:create-music' %}"> add a new music</a>{% else %}{% endif %}
 {% endblock %}
 {% block scripter %}
-    <script src="{% static 'home/js/musicplayer.js' %}?v=20260909-paged-1"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="{% static 'home/js/musicplayer.js' %}?v=20261211-listen-1"></script>
 {% endblock %}
 
 {% block content %}
@@ -14,20 +15,45 @@
     <div class="business-card-music music-main-card">
         <section id="music-player">
             <div class="music-player">
-              <audio id="audioPlayer" controls hidden>
-                  <source id="audioSource" src="{{ music_list.0.audio_file.url}}" type="audio/mpeg">
+              <audio id="audioPlayer" preload="metadata" controls hidden>
+                  <source id="audioSource" {% if music_list.0.audio_file %}src="{{ music_list.0.audio_file.url }}"{% endif %} type="audio/mpeg">
                   Your browser does not support the audio element.
               </audio>
               <audio id="djDeckBAudio" preload="metadata" hidden></audio>
             <div class="card-header">
-              <div class="search-container">
-                <input type="text" id="searchInput" placeholder="Search playlist..." />
+              <div class="listen-heading">
+                <h1>Music</h1>
+                <button id="studioToggle" class="listen-tools-toggle" type="button" aria-expanded="false" aria-controls="studioTools"><i class="fas fa-sliders-h" aria-hidden="true"></i> <span>Studio tools</span></button>
               </div>
-              <div class="undersearch">
-                <div id="songAlbum">{{ music_list.0.group_album }}</div>
-                <div id="songArtist">{{ music_list.0.group_album.group }}</div>
+              <section class="listen-player" aria-label="Music player">
+                {% if music_list.0.album_art %}<img class="listen-art song-art" src="{{ music_list.0.album_art.url }}" alt="Current album artwork" width="96" height="96">{% else %}<img class="listen-art song-art" src="{% static 'home/images/LMNlogo.jpg' %}" alt="Current album artwork" width="96" height="96">{% endif %}
+                <div class="listen-track">
+                  <h2 id="songTitle">{{ music_list.0.title|default:"No tracks available" }}</h2>
+                  <div id="songArtist">{{ music_list.0.group_album.group }}</div>
+                  <div id="songAlbum">{{ music_list.0.group_album }}</div>
+                </div>
+                <div class="listen-transport" role="group" aria-label="Playback">
+                  <button id="listenPrev" type="button" aria-label="Previous song" title="Previous song"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+                  <button id="listenPlay" type="button" aria-label="Play" title="Play"><i class="fas fa-play" aria-hidden="true"></i></button>
+                  <button id="listenNext" type="button" aria-label="Next song" title="Next song"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+                </div>
+                <div class="listen-timeline">
+                  <span id="listenElapsed">0:00</span><input id="listenSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Song position" disabled><span id="listenDuration">0:00</span>
+                </div>
+                <div class="listen-bottom">
+                  <a id="listenDetails" {% if music_list %}href="{% url 'music:music-detail' music_list.0.pk %}"{% else %}hidden{% endif %}>Song details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                  <div class="listen-volume"><button id="listenMute" type="button" aria-label="Mute" title="Mute" aria-pressed="false"><i class="fas fa-volume-up" aria-hidden="true"></i></button><input id="listenVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>
+                </div>
+                <p id="listenStatus" role="status" aria-live="polite" hidden></p>
+              </section>
+              <div id="studioTools" hidden>
+              <div class="player-footer-controls">
+                <div class="player-mode-switch" role="group" aria-label="Studio mode">
+                  <button type="button" class="player-mode-button" data-player-mode="original" aria-pressed="false">Studio</button>
+                  <button type="button" class="player-mode-button" data-player-mode="dj" aria-pressed="false">DJ Decks</button>
+                  <button type="button" class="player-mode-button" data-player-mode="cassette" aria-pressed="false">Cassette</button>
+                </div>
               </div>
-              <span id="songTitle" class="player-title-source">{{ music_list.0.title|slice:":29" }}{% if music_list.0.title|length > 29 %}...{% endif %}</span>
               <div class="player-visual player-visual--dj is-hidden" data-player-visual="dj" aria-hidden="true">
                 <div class="dj-decks-rig">
                   <section class="dj-deck dj-deck--left" aria-label="Left turntable">
@@ -43,7 +69,7 @@
                     <div class="dj-mixer-actions"><button id="djCueNext" type="button">QUEUE NEXT</button><button id="djAutoBlend" type="button" aria-pressed="false">AUTO BLEND</button></div>
                   </section>
                   <section class="dj-deck dj-deck--right" aria-label="Right turntable">
-                    <div class="dj-deck-header"><span>DECK B</span><strong class="dj-track-title">{{ music_list.1.title|default:music_list.0.title }}</strong></div>
+                    <div class="dj-deck-header"><span>DECK B</span><strong class="dj-track-title">{% firstof music_list.1.title music_list.0.title "" %}</strong></div>
                     <div class="turntable-platter">
                       {% if music_list.1.album_art %}<img src="{{ music_list.1.album_art.url }}" alt="{{ music_list.1.title }} album art" class="turntable-art dj-deck-art-b">{% elif music_list.0.album_art %}<img src="{{ music_list.0.album_art.url }}" alt="{{ music_list.0.title }} album art" class="turntable-art dj-deck-art-b">{% else %}<img src="{% static '/home/images/LMNlogo.jpg' %}" alt="Lab Munkz Network" class="turntable-art dj-deck-art-b">{% endif %}
                       <span class="turntable-label">B</span><span class="turntable-needle"></span>
@@ -53,7 +79,7 @@
                   </section>
                 </div>
               </div>
-              <div class="player-visual player-visual--original" data-player-visual="original">
+              <div class="player-visual player-visual--original is-hidden" data-player-visual="original" aria-hidden="true">
                 <div class="legacy-original-player">
               {% if music_list.0.album_art %}
                 <div class="image-container">
@@ -103,7 +129,7 @@
                     <span class="og-track-meta">{{ music_list.0.group_album }} · {{ music_list.0.group_album.group }}</span>
                   </div>
                   <div class="custom-audio-player">
-                      <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                      <span class="legacy-current-time">0:00</span> / <span class="legacy-duration">0:00</span>
                       <input type="range"  class="custom-range" id="legacySeekBar" value="0" max="100">
                   </div>
                 </div>
@@ -119,8 +145,7 @@
               </div>
               </div>
                 </div>
-              </div>
-              <audio id="channelBAudio" preload="metadata" hidden></audio>
+              <audio id="channelBAudio" preload="none" hidden></audio>
               <div class="player-visual player-visual--cassette is-hidden" data-player-visual="cassette" aria-hidden="true">
                 <div class="cassette-shell">
                   <div class="cassette-backdrop" aria-hidden="true">
@@ -152,21 +177,15 @@
                   <button id="cassetteNextBtn" type="button" aria-label="Next song"><i class="fas fa-forward"></i></button>
                 </div>
               </div>
-              <div class="player-footer-controls">
-                <div class="player-mode-switch" role="group" aria-label="Player style">
-                  <button type="button" class="player-mode-button is-active" data-player-mode="original">Studio</button>
-                  <button type="button" class="player-mode-button" data-player-mode="dj">DJ Decks</button>
-                  <button type="button" class="player-mode-button" data-player-mode="cassette">Cassette</button>
-                </div>
-                <span class="cassette-volume-control" aria-hidden="true"></span>
               </div>
             </div>
+            </div>
             <div class="playlist">    
-                {% if music_list %}
-                    <ul id="playlist">
+                    <div class="listen-library-heading"><h2>Tracks</h2><div class="search-container"><input type="search" id="searchInput" placeholder="Search songs, artists, albums" aria-label="Search songs, artists, albums" autocomplete="off"><button id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden><i class="fas fa-times" aria-hidden="true"></i></button></div></div>
+                    <ul id="playlist" tabindex="0" aria-label="Song list">
                         {% for song in music_list %}
                           {% if song.audio_file %}
-                          <li class="track" data-src="{{ song.audio_file.url }}" songTitle="{{ song.title }}" songAlbum="{{ song.group_album }}" songArtist="{{ song.group_album.group }}" songArt="{{ song.group_album.cover_art.url }}">
+                          <li class="track" data-src="{{ song.audio_file.url }}" songTitle="{{ song.title }}" songAlbum="{{ song.group_album }}" songArtist="{{ song.group_album.group }}" songArt="{% if song.group_album.cover_art %}{{ song.group_album.cover_art.url }}{% elif song.album_art %}{{ song.album_art.url }}{% else %}{% static 'home/images/LMNlogo.jpg' %}{% endif %}">
                               <button class="track-main" type="button" aria-label="Play {{ song.title }}">
                                   <span class="track-number">{{ song.track_number }}</span>
                                   <span class="track-copy">
@@ -177,25 +196,22 @@
                               </button>
                               <a class="track-detail" href="{% url 'music:music-detail' song.pk %}">Details</a>
                           </li>
-                          {% else %}
-                          <li>{{ song.title }} &raquo; {{ song.group_album }} - {{ song.group_album.group }} - {{ song.track_number  }} Sorry, no audio file!</li>
-                          {% endif %} 
+                          {% endif %}
                         {% endfor %}
                     </ul>
+                    <p id="playlistEmpty" hidden>No matching tracks.</p>
                     <nav class="playlist-pagination" aria-label="Playlist pages">
                         <button type="button" class="playlist-page-button" id="playlistPrev" aria-label="Previous page">Previous</button>
                         <span id="playlistPageStatus" aria-live="polite"></span>
                         <button type="button" class="playlist-page-button" id="playlistNext" aria-label="Next page">Next</button>
                     </nav>
-                {% else %}
-                There are no SONGS to list sorry!
-                {% endif %} 
             </div>  
             <div class="music-player-bott">
             </div>
     </section>
     </div>
     <aside class="business-card-music music-albums-rail" aria-label="Albums">
+      <h2>Albums</h2>
       <table width="100%" cellspacing="0" style="border-radius: 8%;">
         <tbody>
         {% if album_list %}
@@ -203,15 +219,15 @@
               <tr>
                 {% if album.cover_art %}
                   <td style="width: 150px;">
-                    <a class="album-art" style="color:black;font-weight:bold;" href="#" onclick="searchAlbum('{{ album.title }}')">
-                        <img src="{{ album.cover_art.url }}" alt="Album Art">
-                    </a> 
+                    <button class="album-art" type="button" data-album-filter="{{ album.title }}" aria-label="Filter tracks: {{ album.title }}" title="Filter tracks: {{ album.title }}">
+                        <img src="{{ album.cover_art.url }}" alt="" loading="lazy">
+                    </button>
                   </td>
                 {% else %}
                   <td style="width: 150px;">
-                    <a class="album-art" style="color:black;font-weight:bold;" href="#" onclick="searchAlbum('{{ album.title }}')">
-                        <img src="{% static '/home/images/LMNlogo.jpg' %}" alt="Album Art">
-                    </a> 
+                    <button class="album-art" type="button" data-album-filter="{{ album.title }}" aria-label="Filter tracks: {{ album.title }}" title="Filter tracks: {{ album.title }}">
+                        <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="" loading="lazy">
+                    </button>
                   </td>
                 {% endif %}
                 <td>

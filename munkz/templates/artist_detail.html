@@ -21,6 +21,7 @@
         <div class="artist-hero__content">
             <p class="eyebrow">{% if artist_group %}{{ artist_group.group_name }}{% else %}Lab Munkz Network{% endif %}</p>
             <h1>{{ artist.display_name }}</h1>
+            {% include "profile_music_player.html" with player_name=artist.display_name %}
             <p class="artist-bio">
                 {% if artist.bio %}
                     {{ artist.bio }}
@@ -70,7 +71,7 @@
                 </div>
             </div>
             {% if track.audio_file %}
-            <audio controls preload="none">
+            <audio controls controlslist="nodownload" preload="none">
                 <source src="{{ track.audio_file.url }}" type="audio/mpeg">
             </audio>
             {% endif %}
@@ -228,6 +229,7 @@
 {% endblock %}
 
 {% block extra_css %}
+{% if hero_tracks %}<link rel="stylesheet" href="{% static 'group/css/profile-player.css' %}?v=1"><script src="{% static 'group/js/hero-player.js' %}?v=2" defer></script>{% endif %}
 <style>
 .artist-profile {
     color: #1d1713;

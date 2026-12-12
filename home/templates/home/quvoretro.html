@@ -1,13 +1,16 @@
 {% extends "home/lovato_apps_base.html" %}
 {% load static %}
 {% block title %}QuvoRetro — QR cards for your phone and wrist | Lovato Technologies LLC{% endblock %}
-{% block description %}Less typing. More connecting. Create QR business cards, website links and text for your Android phone and paired Wear OS watch. Get QuvoRetro for $3.99 on Google Play.{% endblock %}
+{% block description %}Create QR business cards, website links and text for Android and Wear OS. Explore Main QR, widgets, a separate QR Clock, Apple beta testing and new regular QR options. Tiny Pages are paused.{% endblock %}
 {% block accent %}#ffaf94{% endblock %}
 {% block glow %}#e66e5138{% endblock %}
 {% block support_email %}Lovatotechno@gmail.com{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'home/images/quvoretro/release-20261018/quvoretro-page-20261018.css' %}">
-<div class="quvo-page">
+<link rel="stylesheet" href="{% static 'home/images/quvoretro/languages-20261211/gallery.css' %}">
+<style>
+.fresh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0}.fresh-card{min-width:0;margin:0;padding:20px;border:1px solid #49505f;border-radius:24px;background:linear-gradient(145deg,#202635,#111722)}.fresh-card img{width:100%;height:auto;border-radius:16px;display:block}.fresh-card h3{font-size:23px;letter-spacing:0;margin:18px 0 8px}.fresh-card p{color:#d2d8e2}.fresh-card a{color:inherit}.fresh-gallery{max-width:1000px}.fresh-duo{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;margin:28px auto}.fresh-count{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1.15;display:block}.fresh-card.easy{border-color:#5ef0ce}.fresh-card.medium{border-color:#f7ce68}.fresh-card.hard{border-color:#f39ad0}.fresh-card.easy .fresh-count{color:#5ef0ce}.fresh-card.medium .fresh-count{color:#f7ce68}.fresh-card.hard .fresh-count{color:#f39ad0}.buzz-steps{counter-reset:beat;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;padding:0}.buzz-steps li{padding:20px;background:#242033;border-radius:20px}.buzz-steps li:before{counter-increment:beat;content:'0' counter(beat);display:block;font-size:36px;font-weight:800;color:#f7ce68}.buzz-steps strong{display:block;font-size:22px;margin:12px 0}.fresh-note{font-size:14px;color:#c2c9d5}@media(max-width:700px){.fresh-grid,.buzz-steps{grid-template-columns:1fr}.fresh-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fresh-card{padding:14px}.fresh-card h3{font-size:20px}.fresh-duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fresh-duo .fresh-card{padding:8px}}
+</style><div class="quvo-page">
   <section class="q-hero" aria-labelledby="quvoretro-title">
     <div class="q-hero-copy">
       <div class="q-wordmark">
@@ -18,20 +21,38 @@
       <h1 id="quvoretro-title">Less typing.<br><em>More connecting.</em></h1>
       <p class="q-intro">Your business card, website or a few useful words. Turn them into QR cards that are ready to show on your phone—and close at hand on your paired watch.</p>
       <div class="q-actions">
-        <a class="q-button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">$3.99 on Google Play <span aria-hidden="true">↗</span></a>
-        <a class="q-text-link" href="#see-quvoretro">See the app <span aria-hidden="true">↓</span></a>
+        <a class="q-button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">Get it on Google Play <span aria-hidden="true">↗</span></a>
+        <a class="q-text-link" href="#regular-options">See the new QR options <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="q-small">One-time purchase. U.S. price; local prices may vary.</p>
+      <p class="q-small">One-time purchase. Check Google Play for your current local price. Apple is a separate TestFlight beta, not a public App Store release.</p>
     </div>
     <figure class="q-hero-visual">
       <div class="q-hero-orbit" aria-hidden="true"></div>
       <div class="q-phone">
-        <img src="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" width="1080" height="1920" fetchpriority="high" alt="QuvoRetro's Android home screen with Main QR, Create a QR card, and the saved-card library.">
+        <img src="{% static 'home/images/quvoretro/release-20261130/android-01-home.png' %}" width="1080" height="2636" fetchpriority="high" alt="QuvoRetro v1.0 preview with Create above Main QR and search tucked beside the saved-card count.">
       </div>
-      <figcaption><span aria-hidden="true">↗</span> Your next introduction, ready.</figcaption>
+      <figcaption><span aria-hidden="true">↗</span> Next v1.0 update · preview</figcaption>
     </figure>
   </section>
 
+<section class="release-info" id="regular-options">
+  <p class="q-eyebrow">Eight regular QR types · Android available now</p>
+  <h2>One scan.<br>More ways to connect.</h2>
+  <p>Prepare a phone call, text message, email, Wi-Fi connection or calendar event. The details go directly into the QR. The person scanning chooses the next step; no Tiny Page viewer is needed.</p>
+  <div class="fresh-grid">
+    <article class="fresh-card"><h3>Start a conversation</h3><p>Use an international phone number for calls and texts, or prepare an email with an optional subject and message.</p></article>
+    <article class="fresh-card"><h3>Share a connection</h3><p>Create a Wi-Fi QR with details you enter. Anyone scanning can read the credentials, so consider a guest network.</p></article>
+    <article class="fresh-card"><h3>Make time to meet</h3><p>Share an event title, time and place. Scanner and calendar-app support varies; nothing is sent or saved automatically.</p></article>
+  </div>
+  <div class="fresh-grid fresh-gallery">
+    <figure class="fresh-card"><img src="{% static 'home/images/quvoretro/release-20261130/android-03-business-editor.png' %}" width="1080" height="2636" alt="Android v1.0 preview: business card editor with Change and information controls" loading="lazy"><figcaption>Android v1.0 preview · code 21 emulator</figcaption></figure>
+    <figure class="fresh-card"><img src="{% static 'home/images/quvoretro/release-20261130/apple-01-home-build6.png' %}" width="1206" height="2622" alt="iPhone build 6 preview of the refreshed QR library" loading="lazy"><figcaption>Apple v1.0 preview · build 6 simulator</figcaption></figure>
+    <figure class="fresh-card"><img src="{% static 'home/images/quvoretro/release-20261130/apple-04-expanded-contact-build6.png' %}" width="1206" height="2622" alt="iPhone build 6 preview with optional expanded contact fields" loading="lazy"><figcaption>Optional contact details · fictional demo</figcaption></figure>
+  </div>
+  <p class="fresh-note">Test access depends on your invitation and testing group. The next v1.0 update is being prepared; the new editor shown below is a preview, not a promise that a held build is already downloadable. The regular QR options are available in the public Android release. Apple remains a TestFlight beta, with no public App Store release yet.</p>
+  <p><a class="q-text-link" href="mailto:Lovatotechno@gmail.com?subject=QuvoRetro%20testing">Ask about testing</a></p>
+</section>
+<section class="release-info" id="tiny-pages"><h2>Tiny Pages are paused.</h2><p>The shared Tiny Page links show a pause notice. Newer app versions hide creation and preview while keeping saved cards. Regular website, text, business-card and supported action QR cards remain available.</p><p><a href="/QuvoRetro/privacy/#tiny-pages">Read the current Tiny Page privacy details</a>.</p></section>
   <div class="q-facts" aria-label="Purchase and privacy highlights">
     <span><b>One purchase.</b> No subscription.</span>
     <span><b>Your cards.</b> No in-app ads.</span>
@@ -47,7 +68,7 @@
       <article class="q-feature">
         <p class="q-number">01 / MAKE A CARD</p>
         <h3>Links, words and contact details.</h3>
-        <p>Create a website, text or business-card QR. Add just the details you want to share, then open the card to display its code.</p>
+        <p>Create a business card, website, text, phone, SMS, email, Wi-Fi or calendar QR. Add the details you want to share, then show the code. The scanning app decides which actions it supports.</p>
       </article>
       <article class="q-feature">
         <p class="q-number">02 / CHOOSE YOUR MAIN QR</p>
@@ -65,53 +86,45 @@
   <section id="see-quvoretro" class="q-section q-gallery-section" aria-labelledby="screens-title">
     <div class="q-section-heading">
       <div><p class="q-eyebrow">A closer look</p><h2 id="screens-title">From your phone<br>to your wrist.</h2></div>
-      <p>A home-screen widget. A QR wallpaper. Themes that feel like you. Tap any image for a full-size view.</p>
+      <p>Preview the next editor and library update, plus the published Wear OS Clock. Android also supports a Main QR home-screen widget and live wallpaper. Tap an image for a full-size view.</p>
     </div>
     <div class="q-gallery">
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" aria-label="Open the full-size QuvoRetro home-screen image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" loading="lazy" alt="Android home screen showing Main QR and the saved-card library."></a>
-        <figcaption><strong>All your cards, together.</strong><span>Browse your library or find a card by name.</span></figcaption>
-      </figure>
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-main-qr.png' %}" aria-label="Open the full-size Main QR image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-main-qr.png' %}" loading="lazy" alt="A saved QR card displayed on the Android phone, with the Main QR control."></a>
-        <figcaption><strong>Bring your QR into view.</strong><span>Show a saved card, share its image or copy its content.</span></figcaption>
-      </figure>
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-widget.png' %}" aria-label="Open the full-size Android QR widget image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-widget.png' %}" loading="lazy" alt="QuvoRetro Main QR widget on an Android home screen."></a>
-        <figcaption><strong>Keep your Main QR close.</strong><span>Add the widget to your Android home screen.</span></figcaption>
-      </figure>
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-wallpaper.png' %}" aria-label="Open the full-size QR wallpaper preview"><img src="{% static 'home/images/quvoretro/release-20261018/phone-wallpaper.png' %}" loading="lazy" alt="Android preview of the QuvoRetro live wallpaper with the Main QR and card name."></a>
-        <figcaption><strong>A wallpaper with a purpose.</strong><span>Preview your Main QR as a live wallpaper.</span></figcaption>
-      </figure>
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-themes.png' %}" aria-label="Open the full-size themes and logos image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-themes.png' %}" loading="lazy" alt="QuvoRetro Options with color themes and logo choices."></a>
-        <figcaption><strong>Make it feel like yours.</strong><span>Choose a theme and keep your favorite logo styles handy.</span></figcaption>
-      </figure>
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-languages.png' %}" aria-label="Open the full-size language options image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-languages.png' %}" loading="lazy" alt="QuvoRetro's language selector showing interface language and regional options."></a>
-        <figcaption><strong>Your QR. Your language.</strong><span>Choose from twelve language and regional options.</span></figcaption>
-      </figure>
-      <figure class="q-shot">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/phone-country-code.png' %}" aria-label="Open the full-size country-code suggestion image"><img src="{% static 'home/images/quvoretro/release-20261018/phone-country-code.png' %}" loading="lazy" alt="Business-card phone-number field with a country-code suggestion and country selection."></a>
-        <figcaption><strong>Remember the country code.</strong><span>Get a suggestion based on your app language, choose another country, and apply it when you want. Existing numbers stay unchanged until you accept.</span></figcaption>
-      </figure>
-      <figure class="q-shot q-shot-watch">
-        <a class="q-screen" href="{% static 'home/images/quvoretro/release-20261018/watch-main-qr.png' %}" aria-label="Open the full-size Wear OS QR card image"><img src="{% static 'home/images/quvoretro/release-20261018/watch-main-qr.png' %}" loading="lazy" alt="A saved QR card displayed in the QuvoRetro Wear OS watch app."></a>
-        <figcaption><strong>Handy on your wrist.</strong><span>Open a saved card in the companion Wear OS app.</span></figcaption>
-      </figure>
-    </div>
-    <p class="q-small q-gallery-note">Actual app screens with demonstration content. A compatible paired Wear OS watch and companion-app setup are required for watch features.</p>
+      <figure class="q-shot"><a class="q-screen" href="{% static 'home/images/quvoretro/release-20261130/android-01-home.png' %}"><img src="{% static 'home/images/quvoretro/release-20261130/android-01-home.png' %}" loading="lazy" alt="Your cards, together. Create above Main QR; tap the search icon to find a card."></a><figcaption><strong>Your cards, together.</strong><span>Create above Main QR; tap the search icon to find a card.</span></figcaption></figure>
+      <figure class="q-shot"><a class="q-screen" href="{% static 'home/images/quvoretro/release-20261130/android-03-business-editor.png' %}"><img src="{% static 'home/images/quvoretro/release-20261130/android-03-business-editor.png' %}" loading="lazy" alt="One editor, eight choices. Start with Business card, then tap Change for another QR type."></a><figcaption><strong>One editor, eight choices.</strong><span>Start with Business card, then tap Change for another QR type.</span></figcaption></figure>
+      <figure class="q-shot"><a class="q-screen" href="{% static 'home/images/quvoretro/release-20261130/android-04-expanded-contact.png' %}"><img src="{% static 'home/images/quvoretro/release-20261130/android-04-expanded-contact.png' %}" loading="lazy" alt="More details, when you need them. Optional job, extra contact details, address, birthday and notes."></a><figcaption><strong>More details, when you need them.</strong><span>Optional job, extra contact details, address, birthday and notes.</span></figcaption></figure>
+      <figure class="q-shot"><a class="q-screen" href="{% static 'home/images/quvoretro/release-20261130/android-05-qr-guide.png' %}"><img src="{% static 'home/images/quvoretro/release-20261130/android-05-qr-guide.png' %}" loading="lazy" alt="A little guidance, right there. The information button explains what each QR type can do."></a><figcaption><strong>A little guidance, right there.</strong><span>The information button explains what each QR type can do.</span></figcaption></figure>
+      <figure class="q-shot"><a class="q-screen" href="{% static 'home/images/quvoretro/release-20261130/android-02-main-qr.png' %}"><img src="{% static 'home/images/quvoretro/release-20261130/android-02-main-qr.png' %}" loading="lazy" alt="Make an introduction. Open your Main QR for a clear display."></a><figcaption><strong>Make an introduction.</strong><span>Open your Main QR for a clear display.</span></figcaption></figure>
+      <figure class="q-shot q-shot-watch"><a class="q-screen" href="{% static 'home/images/quvoretro/release-20261130/clock-code2.png' %}"><img src="{% static 'home/images/quvoretro/release-20261130/clock-code2.png' %}" loading="lazy" alt="Your card name on your wrist. Published Wear OS Clock code 2; QR and name appear when awake."></a><figcaption><strong>Your card name on your wrist.</strong><span>Published Wear OS Clock code 2; QR and name appear when awake.</span></figcaption></figure>
+    </div><p class="q-small q-gallery-note">Phone images preview Android v1.0/code 21 from a dedicated emulator; this update is being prepared and the current Google Play layout may differ. Apple previews use build 6 in simulators. Clock shows the published code 2 layout. All pictured contact details are fictional.</p>
   </section>
 
-  <section class="q-language-panel" aria-labelledby="languages-title">
-    <div><p class="q-eyebrow">A familiar interface</p><h2 id="languages-title">Your language.<br>Your own words.</h2><p>Choose an interface language or follow your device with System default. Your saved card content stays exactly as you entered it.</p></div>
+  <section id="languages" class="q-language-panel" aria-labelledby="languages-title">
+    <div><p class="q-eyebrow">A familiar interface</p><h2 id="languages-title">Your language.<br>Your own words.</h2><p>Choose an interface language or follow your device with System default. Your saved card content stays exactly as you entered it. <a class="q-text-link" href="#language-screenshots">Explore the translated screens <span aria-hidden="true">↓</span></a></p></div>
     <div class="q-language-list" aria-label="Twelve interface language and regional options">
       <span lang="en">English</span><span lang="es">Español</span><span lang="ka">ქართული</span><span lang="el">Ελληνικά</span>
       <span lang="pt">Português</span><span lang="pt-BR">Português (Brasil)</span><span lang="es-AR">Español (Argentina)</span><span lang="tr">Türkçe</span>
       <span lang="ar" dir="rtl">العربية</span><span lang="ja">日本語</span><span lang="pt-PT">Português (Portugal / Madeira)</span><span lang="fr">Français</span>
     </div>
   </section>
+
+
+  <section class="q-localized" id="language-screenshots" aria-labelledby="localized-title" data-image-base="{% static 'home/images/quvoretro/languages-20261211/' %}">
+    <div class="q-localized-heading"><div><p class="q-eyebrow">See it in your language</p><h3 id="localized-title">Familiar words. The same quick connection.</h3><p>Explore real translated screens on Android, iPhone and iPad. Choose a language to take a closer look.</p></div>
+      <div class="q-locale-control"><label for="quvo-screenshot-language">Screenshot language</label><select id="quvo-screenshot-language" disabled><option value="es" lang="es">Español — Spanish</option><option value="es-419" lang="es-419">Español (Latinoamérica) — Latin American Spanish</option><option value="pt-BR" lang="pt-BR">Português (Brasil) — Brazilian Portuguese</option><option value="pt-PT" lang="pt-PT">Português (Portugal) — European Portuguese</option><option value="fr" lang="fr">Français — French</option><option value="el" lang="el">Ελληνικά — Greek</option><option value="tr" lang="tr">Türkçe — Turkish</option><option value="ar" lang="ar">العربية — Arabic</option><option value="ja" lang="ja">日本語 — Japanese</option></select></div>
+    </div>
+    <p class="q-localized-status" role="status" aria-live="polite">Spanish · Español · Tap a screenshot to see it full size.</p>
+    <div class="q-localized-grid"><figure class="q-localized-shot"><a class="q-localized-screen" href="{% static 'home/images/quvoretro/languages-20261211/android-es-01-home.png' %}" aria-label="Open full-size QuvoRetro Android your qr cards screen in Spanish."><img src="{% static 'home/images/quvoretro/languages-20261211/android-es-01-home.png' %}" width="1080" height="2636" alt="QuvoRetro Android your qr cards screen in Spanish." loading="lazy" decoding="async"></a><figcaption><strong>Android</strong><span>Your QR cards</span></figcaption></figure><figure class="q-localized-shot"><a class="q-localized-screen" href="{% static 'home/images/quvoretro/languages-20261211/iphone-es-03-business-editor.png' %}" aria-label="Open full-size QuvoRetro iPhone create a business card screen in Spanish."><img src="{% static 'home/images/quvoretro/languages-20261211/iphone-es-03-business-editor.png' %}" width="1320" height="2868" alt="QuvoRetro iPhone create a business card screen in Spanish." loading="lazy" decoding="async"></a><figcaption><strong>iPhone · TestFlight beta</strong><span>Create a business card</span></figcaption></figure><figure class="q-localized-shot"><a class="q-localized-screen" href="{% static 'home/images/quvoretro/languages-20261211/ipad-es-06-eight-qr-types.png' %}" aria-label="Open full-size QuvoRetro iPad choose a qr type screen in Spanish."><img src="{% static 'home/images/quvoretro/languages-20261211/ipad-es-06-eight-qr-types.png' %}" width="2064" height="2752" alt="QuvoRetro iPad choose a qr type screen in Spanish." loading="lazy" decoding="async"></a><figcaption><strong>iPad · TestFlight beta</strong><span>Choose a QR type</span></figcaption></figure></div>
+    <p class="q-localized-note">Actual translated app screens with fictional demo details. These images preview the Android v1.0 update and Apple TestFlight beta; your installed layout may differ. Apple is not yet available as a public App Store download.</p>
+    <noscript><p class="q-localized-note">Spanish previews are shown here. Enable JavaScript to explore the other screenshot languages.</p></noscript>
+  </section>
+  <script id="quvo-language-data" type="application/json">{"es": {"name": "Spanish", "native": "Español", "images": [{"file": "android-es-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Spanish.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-es-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Spanish.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-es-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Spanish.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "es-419": {"name": "Latin American Spanish", "native": "Español (Latinoamérica)", "images": [{"file": "android-es-419-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Latin American Spanish.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-es-419-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Latin American Spanish.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-es-419-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Latin American Spanish.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "pt-BR": {"name": "Brazilian Portuguese", "native": "Português (Brasil)", "images": [{"file": "android-pt-BR-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Brazilian Portuguese.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-pt-BR-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Brazilian Portuguese.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-pt-BR-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Brazilian Portuguese.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "pt-PT": {"name": "European Portuguese", "native": "Português (Portugal)", "images": [{"file": "android-pt-PT-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in European Portuguese.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-pt-PT-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in European Portuguese.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-pt-PT-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in European Portuguese.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "fr": {"name": "French", "native": "Français", "images": [{"file": "android-fr-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in French.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-fr-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in French.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-fr-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in French.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "el": {"name": "Greek", "native": "Ελληνικά", "images": [{"file": "android-el-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Greek.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-el-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Greek.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-el-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Greek.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "tr": {"name": "Turkish", "native": "Türkçe", "images": [{"file": "android-tr-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Turkish.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-tr-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Turkish.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-tr-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Turkish.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "ar": {"name": "Arabic", "native": "العربية", "images": [{"file": "android-ar-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Arabic.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-ar-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Arabic.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-ar-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Arabic.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}, "ja": {"name": "Japanese", "native": "日本語", "images": [{"file": "android-ja-01-home.png", "width": 1080, "height": 2636, "alt": "QuvoRetro Android your qr cards screen in Japanese.", "device": "Android", "caption": "Your QR cards"}, {"file": "iphone-ja-03-business-editor.png", "width": 1320, "height": 2868, "alt": "QuvoRetro iPhone create a business card screen in Japanese.", "device": "iPhone · TestFlight beta", "caption": "Create a business card"}, {"file": "ipad-ja-06-eight-qr-types.png", "width": 2064, "height": 2752, "alt": "QuvoRetro iPad choose a qr type screen in Japanese.", "device": "iPad · TestFlight beta", "caption": "Choose a QR type"}]}}</script>
+  <script src="{% static 'home/images/quvoretro/languages-20261211/gallery.js' %}" defer></script>
+
+  <section class="release-info" id="clock"><h2>Your QR on a watch face.</h2><p>The Wear OS app includes a Main QR <strong>complication</strong>, a watch-face information slot. Image slots show the QR, long-text slots show its name, and short-text slots show QR. Tap it to open the card. Support depends on the selected watch face.</p><p><a href="/QuvoRetro/clock/">QuvoRetro Clock</a> is a separate free Wear OS 4+ watch face with a central Main QR slot, your QR card name below it, and a time-only always-on display. Version 0.1.1/code 2 is published on Google Play. In always-on mode only the time is shown; wake the watch to show the QR and card name. Displaying your own QR requires the paid QuvoRetro phone app and its Wear OS companion.</p></section>
+
+  <section class="release-info" id="apple"><p class="q-eyebrow">Apple TestFlight beta</p><h2>Meet QuvoRetro on Apple.</h2><p>The iPhone/iPad and Apple Watch beta brings local QR cards, Main QR, favorites, appearance choices, language options and supported widgets or complications to Apple devices. Create and edit on iPhone or iPad. The Apple widget follows Main QR; exported wallpaper is a separate static image and must be regenerated after card changes. Apple Watch pairing and transfer require a compatible paired iPhone; an iPad does not pair with Apple Watch.</p><p>Access requires a QuvoRetro TestFlight invitation. There is no public App Store production download yet. The Android live wallpaper and separate Wear OS Clock are not Apple Watch features. <a href="mailto:Lovatotechno@gmail.com?subject=QuvoRetro%20Apple%20testing">Ask about the Apple beta</a>.</p></section>
+
+
 
   <section class="q-privacy" aria-labelledby="privacy-title">
     <div><p class="q-eyebrow">You choose what you share</p><h2 id="privacy-title">Created on your device.</h2><p>No QuvoRetro account required. Your cards are created and stored on your device. Choose the details you want others to see when they scan.</p></div>
@@ -120,7 +133,7 @@
 
   <section class="q-final" aria-labelledby="download-title">
     <div><p class="q-eyebrow">Choose. Show. Connect.</p><h2 id="download-title">Ready for your<br>next introduction?</h2></div>
-    <div><a class="q-button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">$3.99 on Google Play <span aria-hidden="true">↗</span></a><p class="q-small">One-time purchase. U.S. price; local prices may vary.</p></div>
+    <div><a class="q-button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">Get it on Google Play <span aria-hidden="true">↗</span></a><p class="q-small">One-time purchase. Check Google Play for your current local price.</p></div>
   </section>
   <div class="q-support"><p>Questions? <a href="mailto:Lovatotechno@gmail.com">Lovatotechno@gmail.com</a></p><a href="https://www.facebook.com/quvoretro/">Facebook <span aria-hidden="true">↗</span></a><a href="https://www.instagram.com/quvoretro/">Instagram <span aria-hidden="true">↗</span></a></div>
 </div>

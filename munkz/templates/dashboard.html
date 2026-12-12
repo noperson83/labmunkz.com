@@ -3,6 +3,11 @@
 {% block title %}<title>Lab Munkz Artist Dashboard</title>{% endblock %}
 
 {% block content %}
+{% if artist.group_id %}
+    {% if artist.is_staff or artist.is_admin %}
+    <p class="dashboard-booking"><a href="{% url 'group:manage-booking' artist.group_id %}">Manage group booking and availability</a> · <a href="{% url 'group:booking-intake' artist.group_id %}">Booking inbox</a></p>
+    {% endif %}
+{% endif %}
 <section class="artist-dashboard">
     <header class="dashboard-hero">
         <div class="dashboard-identity">

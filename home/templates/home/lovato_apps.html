@@ -1,0 +1,41 @@
+{% extends 'home/lovato_apps_base.html' %}{% load static %}
+{% block title %}Apps | Lovato Technologies LLC{% endblock %}
+{% block description %}Explore Munkz Fidget Toy, Pulse music tools, QuvoRetro QR Cards and Poppit Buzzer 3000. Find official downloads and clearly labeled Apple and new-app previews.{% endblock %}
+{% block content %}
+<section class="portfolio" aria-labelledby="catalog-title">
+  <p class="eyebrow">Lovato Technologies LLC</p>
+  <h1 id="catalog-title">Apps for music, play and connection.</h1>
+  <p class="portfolio-intro">Find your next fidget, keep a musical idea moving, or put your next introduction on your wrist. Official downloads and testing previews are listed separately below.</p>
+  <div class="catalog-links"><a href="#fidget">Fidget Toy</a><a href="#pulse">Pulse</a><a href="#quvoretro">QuvoRetro</a><a href="#poppit">Poppit</a><a href="#previews">In development</a></div>
+  <article class="portfolio-row" id="fidget">
+    <img src="{% static 'home/images/lovato-20261001/fidget-hero.png' %}" alt="Android Munkz Fidget Toy interface" width="180" height="220">
+    <div><h2>Munkz Fidget Toy</h2><p>Pop, stretch, zip, spin and explore 29 fidgets on Android phone and Wear OS. Build tap progress, unlock toys one reward at a time, and choose your colors, sound and vibration.</p><p class="availability">Google Play: released. Apple: iPhone/iPad internal TestFlight beta; not an App Store release.</p><div class="portfolio-links"><a href="/MunkzFidgetToy/">Explore Fidget Toy</a><a href="https://play.google.com/store/apps/details?id=bpm.munkz.pulse_wear.os.fidgettoy">Get it on Google Play</a></div></div>
+  </article>
+  <article class="portfolio-row" id="poppit">
+    <img src="{% static 'home/images/poppit/poppit-neon-20261107.png' %}" alt="Poppit Buzzer 3000 neon logo" width="180" height="180">
+    <div><h2>Poppit Buzzer 3000</h2><p>Pop the lit buttons, then hit the buzzer. Play Random or Sequence mode, take on 63 Easy, 511 Medium or 32,767 Hard phone levels, and advance manually or with a 1–3 second countdown between levels. Shuffle the level order for a fresh run, replay completed campaigns to earn rebirths, and customize colors, sounds, and your background.</p><p class="availability">Android and iPhone/iPad test builds.</p><div class="portfolio-links"><a href="/PoppitBuzzer3000/">Explore Poppit</a><a href="/PoppitBuzzer3000/privacy/">Privacy policy</a></div></div>
+  </article>
+
+
+  <article class="portfolio-row" id="pulse">
+    <img src="{% static 'home/images/lovato-20261001/pulse-hero.png' %}" alt="BPM Munkz Pulse on a Wear OS watch" width="180" height="220">
+    <div><h2>Pulse music tools</h2><p>Keep time with tap tempo, sound, haptics and visual feedback. The newer Munkz Music Pulse workspace brings Time, Hear and Capture tools together around songs and setlists.</p><p class="availability">BPM Munkz Pulse: released on Wear OS. Newer phone/watch workspace: testing. Apple song-library preview: in development.</p><div class="portfolio-links"><a href="/BPMMunkzPulse/">Explore Pulse and its editions</a><a href="https://play.google.com/store/apps/details?id=bpm.munkz.pulse_wear.os.metronome">View the released Play app</a></div></div>
+  </article>
+  <article class="portfolio-row" id="quvoretro">
+    <img src="{% static 'home/images/quvoretro/release-20261018/phone-home.png' %}" alt="QuvoRetro Android QR card library and Main QR" width="180" height="220">
+    <div><h2>QuvoRetro: QR Cards</h2><p>Less typing. More connecting. Create website, text and business-card QR codes, choose a Main QR, and keep up to eight favorites on a paired Wear OS watch. Add an Android widget or live wallpaper.</p><p class="availability">Google Play: released. iPhone/iPad and Apple Watch: TestFlight beta. Tiny Pages creation, editing and preview are temporarily paused. Regular QR cards remain available, and existing saved cards are retained.</p><div class="portfolio-links"><a href="/QuvoRetro/">Explore QR Cards</a><a href="/QuvoRetro/#tiny-pages">Tiny Pages status</a><a href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro">Get it on Google Play</a></div>
+  <section class="release-info" id="clock">
+    <h3>QuvoRetro Clock</h3><img src="{% static 'home/images/portfolio-20261105/quvoretro-clock-emulator-20261014.png' %}" width="180" height="180" alt="QuvoRetro Clock showing time and a sample Main QR"><p class="note">October 14, 2026 emulator capture; Clock 0.1.0/code 1.</p><p>A separate digital watch face for Wear OS 4 and later. Read the time at a glance and use the central complication for your Main QR. Always-on mode keeps the time visible and hides the QR image.</p><p>The clock is free. Showing your own QR requires the separate paid QuvoRetro phone app and its Wear OS companion, with a Main QR synced to the watch.</p><div class="portfolio-links"><a href="/QuvoRetro/clock/">Setup and compatibility</a><a href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro.watchface">Get QuvoRetro Clock</a></div>
+  </section>
+    </div>
+  </article>
+
+</section>
+<section class="release-info" id="previews" aria-labelledby="previews-title">
+  <p class="eyebrow">In development / not separate public store releases</p><h2 id="previews-title">More from the lab.</h2>
+  <h3 id="popper-test">Popper Test</h3><p>Turn off the lit poppers, then hit the buzzer. Random and Sequence modes, Easy/Medium/Hard choices, a timer and best-level tracking turn the popper board into a challenge. A mistake restarts the run. It is included in Munkz Fidget Toy on Android and in the Apple Fidget beta. For the standalone game, explore <a href="/PoppitBuzzer3000/">Poppit Buzzer 3000</a> and its current testing information.</p>
+  <h3 id="fidget-clock">Munkz Fidget Clock</h3><p>A separate Fidget-themed Wear OS watch-face project with active and always-on designs. It is not the Favorite Fidget shortcut included in the Fidget app. A separate public store listing has not been verified, so it is shown here as a development preview.</p>
+  <h3 id="pulse-editions">Pulse editions and companion face</h3><p>Metronome, Tuner, Rhythm, Sequencer, Beat Machine and Setlists are part of the newer Pulse ecosystem. Older standalone edition names and the separate companion watch-face project are not additional confirmed Lovato store releases. Check the Pulse page for platform and edition differences.</p>
+  <p><a href="mailto:Lovatotechno@gmail.com?subject=Apple%20or%20new-app%20testing">Ask about testing</a>. TestFlight invitations are app-specific; an invitation for QuvoRetro does not grant access to Fidget. No Apple App Store production download is claimed here.</p>
+</section>
+{% endblock %}

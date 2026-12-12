@@ -7,6 +7,7 @@ from django.urls import reverse #Used to generate URLs by reversing the URL patt
 from group.models import Album, Group
 import os
 import subprocess
+import uuid
 
 def upload_to_artist_folder(instance, filename):
     # Normalize the artist name to be used as a folder name
@@ -55,6 +56,7 @@ class AudioFile(models.Model):
     contact_email = models.EmailField(max_length=254, blank=True, help_text='Contact@email.com')
     album_art = models.ImageField(upload_to=upload_to_artist_folder, null=True, blank=True, max_length=60, help_text='albumcover.jpg')
     audio_file = models.FileField(upload_to=upload_to_artist_folder2, null=True, blank=True, max_length=180, help_text='TrackName.mp3') 
+    is_playlist_hidden = models.BooleanField(default=False, db_index=True, verbose_name='Hide from playlists')
     bpm = models.FloatField(null=True, blank=True, help_text='Detected beats per minute')
     bpm2 = models.CharField(max_length=255, default='Unknown BPM', help_text='Displayed BPM')
     analyzed = models.BooleanField(default=False)
@@ -91,6 +93,30 @@ class AudioFile(models.Model):
             """Returns the url to access a detail record for this install."""
             
             return reverse('audiofile', args=[str(self.pk)])
+
+
+class AudioEdit(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    audio = models.ForeignKey(AudioFile, on_delete=models.PROTECT, related_name='edits')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    source_name = models.CharField(max_length=180)
+    source_hash = models.CharField(max_length=64)
+    source_path = models.CharField(max_length=240)
+    filename = models.CharField(max_length=120, blank=True)
+    sample_path = models.CharField(max_length=240, blank=True)
+    regions = models.JSONField(default=list)
+    status = models.CharField(max_length=16, default='queued', choices=[
+        (v, v.title()) for v in ('queued', 'rendering', 'ready', 'publishing', 'published', 'failed')])
+    output_hash = models.CharField(max_length=64, blank=True)
+    duration = models.FloatField(null=True)
+    waveform = models.JSONField(default=list)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    published_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
 
 class Stem(models.Model):

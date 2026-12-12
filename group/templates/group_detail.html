@@ -2,7 +2,8 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'group/css/group_detail.css' %}?v=20260730-polish2">
+<link rel="stylesheet" href="{% static 'group/css/group_detail.css' %}?v=20261201-header-background">
+{% if hero_tracks %}<link rel="stylesheet" href="{% static 'group/css/profile-player.css' %}?v=1"><script src="{% static 'group/js/hero-player.js' %}?v=2" defer></script>{% endif %}
 {% endblock %}
 
 {% block title %}
@@ -20,7 +21,7 @@
 {% block content %}
 <div class="group-profile">
     <section class="group-hero">
-        <div class="group-hero__image">
+        <div class="group-hero__image{% if group_detail.pk == 1 %} group-hero__image--video{% endif %}">
             {% if group_detail.logo %}
                 <img src="{{ group_detail.logo.url }}" alt="{{ group_detail.group_name }}" loading="eager">
             {% elif group_detail.background_image %}
@@ -28,15 +29,23 @@
             {% else %}
                 <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ group_detail.group_name }}" loading="eager">
             {% endif %}
+            {% if group_detail.pk == 1 %}
+            <div class="group-hero__video">
+                <iframe src="https://www.youtube-nocookie.com/embed/fhCwzm1IL5c" title="Jivin Scientists featured video" width="320" height="180" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            {% endif %}
         </div>
 
         <div class="group-hero__content">
+            <div class="group-hero__top">
             <div class="group-mark">
                 {% if group_detail.button %}
                     <img src="{{ group_detail.button.url }}" alt="{{ group_detail.group_name }} logo" loading="lazy">
                 {% else %}
                     <img src="{% static 'home/images/LMNlogo.jpg' %}" alt="{{ group_detail.group_name }} logo" loading="lazy">
                 {% endif %}
+            </div>
+            {% include "profile_music_player.html" with player_name=group_detail.group_name %}
             </div>
             <p class="group-kicker">Tucson hip-hop / Lab Munkz catalog</p>
             <h1>{{ group_detail.group_name }}</h1>
@@ -52,6 +61,10 @@
     </section>
 
     <nav class="group-socials" aria-label="{{ group_detail.group_name }} links">
+        {% if group_detail.pk == 1 and group_detail.group_name == "Jivin Scientists" %}
+        <a href="https://www.strangefamousrecords.com/artists/jivin-scientists/" target="_blank" rel="noopener"><i class="fas fa-record-vinyl" aria-hidden="true"></i><span>Strange Famous Records</span></a>
+        <a href="https://store.strangefamousrecords.com/collections/jivin-scientists" target="_blank" rel="noopener"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span>Jivin Scientists Merch</span></a>
+        {% endif %}
         {% if group_detail.group_url %}<a href="{{ group_detail.group_url }}" target="_blank" rel="noopener"><i class="fas fa-globe"></i><span>Website</span></a>{% endif %}
         {% if group_detail.facebook_url %}<a href="{{ group_detail.facebook_url }}" target="_blank" rel="noopener"><i class="fab fa-facebook"></i><span>Facebook</span></a>{% endif %}
         {% if group_detail.instagram_url %}<a href="{{ group_detail.instagram_url }}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i><span>Instagram</span></a>{% endif %}
@@ -64,6 +77,21 @@
         {% if group_detail.tidal_url %}<a href="{{ group_detail.tidal_url }}" target="_blank" rel="noopener"><i class="fas fa-ticket-alt"></i><span>Shows</span></a>{% endif %}
         {% if group_detail.shazam_url %}<a href="{{ group_detail.shazam_url }}" target="_blank" rel="noopener"><i class="fas fa-volume-up"></i><span>Shazam</span></a>{% endif %}
     </nav>
+
+    {% if group_detail.pk == 1 and group_detail.group_name == "Jivin Scientists" %}
+    <section class="side-panel" aria-labelledby="featured-cicada">
+        <div class="section-heading">
+            <p class="group-kicker">Featured release</p>
+            <h2 id="featured-cicada">Cicada</h2>
+        </div>
+        <p>Jivin Scientists' Strange Famous Records debut, released June 2, 2023.</p>
+        <div class="group-socials">
+            <a href="https://jivinscientists1.bandcamp.com/album/cicada"><span>Listen on Bandcamp</span></a>
+            <a href="https://music.apple.com/us/album/cicada/1687745975"><span>Listen on Apple Music</span></a>
+            <a href="https://www.youtube.com/watch?v=MrLnGSoqD1I"><span>Watch Last Stand feat. Marley B</span></a>
+        </div>
+    </section>
+    {% endif %}
 
     <section class="group-layout">
         <div class="group-main">
@@ -133,6 +161,15 @@
                         <dt>Manager</dt>
                         <dd>{{ group_detail.first_name }} {{ group_detail.last_name }}</dd>
                     </div>
+                    {% if group_detail.pk == 1 and group_detail.group_name == "Jivin Scientists" and group_detail.instagram_url %}
+                    <div>
+                        <dt>Booking inquiries</dt>
+                        <dd><a href="{{ group_detail.instagram_url }}" target="_blank" rel="noopener">Booking on Instagram</a></dd>
+                    </div>
+                    {% endif %}
+                    {% if group_detail.booking_settings.enabled %}
+                    <div><dt>Calendar and inquiries</dt><dd><a href="{% url 'group:booking' group_detail.pk %}">Check dates and book {{ group_detail.group_name }}</a></dd></div>
+                    {% endif %}
                     {% if group_detail.contact_email %}
                     <div>
                         <dt>Email</dt>
@@ -151,6 +188,18 @@
                     </div>
                 </dl>
             </section>
+            {% if group_detail.pk == 1 and group_detail.group_name == "Jivin Scientists" %}
+            <section class="side-panel" aria-labelledby="jivin-press-heading">
+                <div class="section-heading">
+                    <p class="group-kicker">Press</p>
+                    <h2 id="jivin-press-heading">Tucson Weekly</h2>
+                </div>
+                <dl class="contact-list">
+                    <div><dt>2018 feature</dt><dd><a href="https://www.tucsonweekly.com/music/a-lotta-bit-of-hope-in-the-distance-16176832/">A Lotta Bit of Hope in the Distance</a></dd></div>
+                    <div><dt>2015 feature</dt><dd><a href="https://www.tucsonweekly.com/music/sonic-evolution-5924916/">Sonic Evolution: Jivin Scientists</a></dd></div>
+                </dl>
+            </section>
+            {% endif %}
         </aside>
     </section>
 

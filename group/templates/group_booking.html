@@ -1,0 +1,24 @@
+{% extends "home/base.html" %}
+{% block content %}
+<main class="booking-page">
+<style>
+.booking-page{max-width:1150px;margin:24px auto;padding:16px;color:#251b15;font-family:system-ui,sans-serif}.booking-page a{color:#07575f}.booking-page .booking-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}.booking-page section,.booking-page header{background:#fff8eb;border-radius:10px;padding:18px;margin-bottom:16px}.booking-page input,.booking-page textarea{display:block;width:100%;box-sizing:border-box}.booking-page button,.booking-page .action{display:inline-block;background:#07575f;color:white;border:0;border-radius:5px;padding:9px 12px;font:inherit}.booking-page table{width:100%;table-layout:fixed;border-collapse:collapse}.booking-page td,.booking-page th{border:1px solid #b6a999;padding:4px;text-align:left;vertical-align:top}.booking-page td{height:56px;overflow-wrap:anywhere}.booking-page small{display:block}.booking-page .open{background:#d6eddf}.booking-page .booked,.booking-page .unavailable{background:#f3ddd6}.booking-page .months{display:flex;gap:16px;margin:8px 0}@media(max-width:740px){.booking-page .booking-grid{grid-template-columns:1fr}.booking-page section{padding:12px}.booking-page td,.booking-page th{font-size:.78rem}}
+</style>
+<header><a href="{% url 'group:group-detail' group.pk %}">← {{ group.group_name }}</a><h1>Book {{ group.group_name }}</h1><p>Check the calendar and prepare a show inquiry. A request does not reserve a date.</p></header>
+<div class="booking-grid">
+<section aria-labelledby="inquiry-heading"><h2 id="inquiry-heading">Booking inquiry</h2>
+{% if message %}
+<p>Your inquiry is ready. {% if config.method == 'email' %}Open your email app to send it.{% elif config.method == 'instagram' %}Copy the message, open Instagram, then paste and send it.{% else %}Copy these details into the group's booking form.{% endif %}</p>
+<label for="booking-message">Your message</label><textarea id="booking-message" readonly rows="10">{{ message }}</textarea>
+<p><a class="action" href="{{ contact }}">{% if config.method == 'instagram' %}Open Instagram messages{% elif config.method == 'email' %}Open email draft{% else %}Open booking form{% endif %}</a></p>
+{% elif contact %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Prepare inquiry</button></form>
+{% else %}<p>Booking contact is currently unavailable.</p>{% endif %}
+</section>
+<section aria-labelledby="availability-heading"><h2 id="availability-heading">Availability</h2><h3>{{ month|date:'F Y' }}</h3>
+<nav class="months" aria-label="Calendar months">{% if previous %}<a href="?month={{ previous|date:'Y-m' }}">Previous month</a>{% endif %}{% if next_month %}<a href="?month={{ next_month|date:'Y-m' }}">Next month</a>{% endif %}</nav>
+{% if history %}<p>Past shows and unavailable dates for this month.</p>{% else %}<p><strong>Open</strong> = dates the group has listed. Unmarked dates are unconfirmed.</p>{% endif %}
+<table aria-label="{{ month|date:'F Y' }} availability"><thead><tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr></thead><tbody>
+{% for week in weeks %}<tr>{% for cell in week %}<td class="{{ cell.state|lower }}">{% if cell.in_month %}<time datetime="{{ cell.day|date:'Y-m-d' }}">{{ cell.day.day }}</time>{% if cell.state %}<small>{% if history and cell.state == "Booked" %}Past show{% else %}{{ cell.state }}{% endif %}</small>{% endif %}{% for title in cell.titles %}<small>{{ title }}</small>{% endfor %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></section></div></main>
+{% endblock %}

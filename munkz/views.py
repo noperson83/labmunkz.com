@@ -18,6 +18,7 @@ from schedule.models import Calendar, Event
 from posts.models import Post, Share
 from group.models import Album, Group
 from music.models import AudioFile
+from music.profile_playlist import profile_playlist
 
 def upcoming_events(request):
     events = Event.objects.filter(start__gte=now()).order_by("start")[:5]
@@ -251,7 +252,7 @@ def ArtistProfileView(request, id):
     credit_query = _credited_track_filter(credit_terms)
     credited_tracks = AudioFile.objects.none()
     if credit_terms:
-        credited_tracks = AudioFile.objects.filter(credit_query).select_related("group_album", "group_album__group")
+        credited_tracks = AudioFile.objects.filter(credit_query, is_playlist_hidden=False).select_related("group_album", "group_album__group")
 
     if artist_group:
         groups = Group.objects.filter(pk=artist_group.pk)
@@ -263,7 +264,7 @@ def ArtistProfileView(request, id):
         track_filter = Q(group_album__group=artist_group)
         if credit_terms:
             track_filter |= credit_query
-        tracks = AudioFile.objects.filter(track_filter).select_related("group_album", "group_album__group").distinct().order_by(
+        tracks = AudioFile.objects.filter(track_filter, is_playlist_hidden=False).select_related("group_album", "group_album__group").distinct().order_by(
             "group_album__group__group_name",
             "group_album__release_date",
             "group_album__title",
@@ -288,7 +289,7 @@ def ArtistProfileView(request, id):
             "first_name",
         )
         albums = Album.objects.select_related("group").prefetch_related("genre").order_by("-release_date", "title")
-        tracks = AudioFile.objects.select_related("group_album", "group_album__group").order_by(
+        tracks = AudioFile.objects.filter(is_playlist_hidden=False).select_related("group_album", "group_album__group").order_by(
             "group_album__group__group_name",
             "group_album__release_date",
             "track_number",
@@ -304,6 +305,12 @@ def ArtistProfileView(request, id):
     upcoming_events = public_events.filter(start__gte=now())[:5]
     past_events = public_events.filter(start__lt=now()).order_by("-start")[:10]
     posts = Post.objects.filter(author=artist_detail).prefetch_related("likes", "comments").order_by("-created_at")
+    attached = Q(munk=artist_detail)
+    if artist_group:
+        attached |= Q(group_album__group=artist_group)
+    if credit_terms:
+        attached |= credit_query
+    hero_tracks = profile_playlist(AudioFile.objects.filter(attached, is_playlist_hidden=False).distinct())
     featured_tracks = tracks.exclude(audio_file="")[:8]
     stats = {
         "groups": groups.count(),
@@ -323,6 +330,7 @@ def ArtistProfileView(request, id):
             'albums': albums,
             'tracks': tracks,
             'featured_tracks': featured_tracks,
+            'hero_tracks': hero_tracks,
             'public_events': public_events,
             'upcoming_events': upcoming_events,
             'past_events': past_events,

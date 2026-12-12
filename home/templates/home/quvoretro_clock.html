@@ -1,0 +1,16 @@
+{% extends 'home/lovato_apps_base.html' %}{% load static %}
+{% block title %}QuvoRetro Clock for Wear OS | Lovato Technologies LLC{% endblock %}
+{% block description %}A digital Wear OS watch face with a central Main QR complication and a simpler always-on display. Learn what is free and how to connect QuvoRetro QR Cards.{% endblock %}
+{% block support_email %}Lovatotechno@gmail.com{% endblock %}
+{% block content %}
+<section class="portfolio">
+  <p class="eyebrow">Separate Wear OS watch face</p><h1>QuvoRetro Clock</h1>
+  <p class="lead">The time, and your next introduction. A clean digital clock with space for the QR card you share most. Version 0.1.1 shows the Main QR card name beneath its code.</p>
+  <p><a class="button" href="https://play.google.com/store/apps/details?id=com.lovatotechnologies.quvoretro.watchface">Get the free watch face</a></p>
+  <p class="availability">Compatible Wear OS 4 and later watches. This is not an Apple Watch face.</p>
+  <figure><img src="{% static 'home/images/quvoretro/release-20261130/clock-code2.png' %}" width="450" height="450" style="width:min(100%,340px);height:auto" alt="QuvoRetro Clock code 2 with the time, a square QR and My Business Card below it"><figcaption>Actual Clock 0.1.1/code 2 emulator capture with a public demo. The bottom label follows your Main QR card name. Wake the watch to show the QR and name; always-on mode intentionally shows only the time.</figcaption></figure>
+  <section class="release-info"><h2>Use it as a clock.</h2><p>The black background and warm peach text keep the time easy to find. It follows your watch's 12-hour or 24-hour setting. Without a QR data source, the center shows a placeholder.</p><p>In always-on mode, the time remains visible while the QR image and card-name label are hidden. Wake the watch to show your QR.</p></section>
+  <section class="release-info"><h2>Add your Main QR.</h2><p>Your own QR comes from the separate <a href="/QuvoRetro/">QuvoRetro: QR Cards</a> app, a paid phone app with a Wear OS companion. QuvoRetro Clock itself is free; installing the face does not unlock the paid app.</p><ol><li>Install QuvoRetro Clock on your compatible watch and select it in the watch-face picker.</li><li>Install and set up QuvoRetro: QR Cards on your Android phone and paired Wear OS watch.</li><li>Choose a Main QR on the phone and allow it to sync to the watch.</li><li>Edit the watch face and select <strong>QuvoRetro Main QR</strong> for the center complication. A complication is a watch-face information slot.</li></ol><p>Tap the QR to open your Main QR in the watch app. Open the full card for a larger scanning view; scan success depends on screen brightness, QR density and the other device's camera.</p></section>
+  <section class="release-info"><h2>Keep the apps straight.</h2><p>QuvoRetro: QR Cards creates and stores your cards. Its Wear OS app supplies the Main QR complication. QuvoRetro Clock is the separate watch face that displays it. Munkz Fidget Clock is a different development project.</p><p><a href="/QuvoRetro/privacy/">Privacy policy</a> · <a href="mailto:Lovatotechno@gmail.com">Support</a> · <a href="/apps/">All apps</a></p></section>
+</section>
+{% endblock %}

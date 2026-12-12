@@ -111,3 +111,25 @@ class Album(models.Model):
         Returns the url to access a detail record for this install.
         """
         return reverse('album-detail', args=[str(self.pk)])
+
+
+class GroupBooking(models.Model):
+    group = models.OneToOneField(Group, on_delete=models.CASCADE, related_name='booking_settings')
+    enabled = models.BooleanField(default=False)
+    method = models.CharField(max_length=12, default='instagram')
+    email = models.EmailField(blank=True)
+    url = models.URLField(blank=True)
+    open_dates = models.JSONField(default=list, blank=True)
+
+
+class BookingInquiry(models.Model):
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='booking_inquiries')
+    event_name = models.CharField(max_length=150)
+    contact_name = models.CharField(max_length=100, blank=True)
+    reply_to = models.CharField(max_length=150, blank=True)
+    source = models.CharField(max_length=12, choices=[('email','Email'),('dm','Message / DM'),('call','Call'),('notes','Notes'),('other','Other')], default='notes')
+    requested_date = models.DateField(null=True, blank=True)
+    venue = models.CharField(max_length=150, blank=True)
+    status = models.CharField(max_length=12, choices=[('new','New'),('follow-up','Following up'),('confirmed','Confirmed'),('closed','Closed')], default='new')
+    notes = models.TextField(max_length=4000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

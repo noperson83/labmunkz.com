@@ -1,0 +1,68 @@
+{% extends 'home/base.html' %}
+{% load static %}
+{% block title %}
+<title>Edit audio - {{ audio.title }} | Lab Munkz Network</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="{% static 'home/css/audio-editor.css' %}?v=20261108-users-2">
+{% endblock %}
+{% block content %}
+<main class="audio-editor" id="audioEditor">
+  <header class="ae-heading">
+    <a href="{% url 'music:music-detail' audio.pk %}" class="ae-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Song details</a>
+    <div class="ae-title">
+      {% if audio.album_art %}<img src="{{ audio.album_art.url }}" alt="" width="64" height="64">{% endif %}
+      <div><h1>{{ audio.title }}</h1><p>{{ audio.artist }} <span class="ae-badge">Audio editor</span></p></div>
+    </div>
+  </header>
+  {% if unavailable %}<p role="alert">This song does not have an available MP3 to edit.</p>{% else %}
+  {% if can_manage_audio %}
+  <div class="ae-visibility">
+    <label><input type="checkbox" id="aeHidden" {% if audio.is_playlist_hidden %}checked{% endif %}> Hide from playlists</label>
+    <span id="aeVisibilityStatus" role="status" aria-live="polite">{% if audio.is_playlist_hidden %}Not in public playlists{% else %}In public playlists{% endif %}</span>
+  </div>
+  {% endif %}
+  <section class="ae-source" aria-label="Published audio">
+    <div class="ae-toolbar">
+      <button type="button" id="aePlay" title="Play or pause source" aria-label="Play or pause source" disabled><i class="fas fa-play" aria-hidden="true"></i></button>
+      <output id="aeTime">0:00.00</output>
+      <label class="ae-zoom"><i class="fas fa-search-plus" aria-hidden="true"></i><span class="sr-only">Zoom</span><input type="range" id="aeZoom" aria-label="Waveform zoom" min="0" max="200" value="0" disabled></label>
+      <label class="ae-volume"><i class="fas fa-volume-up" aria-hidden="true"></i><span class="sr-only">Source volume</span><input type="range" id="aeVolume" aria-label="Source volume" min="0" max="1" step="0.05" value="0.8"></label>
+      <button type="button" id="aeAdd" disabled><i class="fas fa-plus" aria-hidden="true"></i> Section</button>
+    </div>
+    <div id="aeWaveform" aria-label="Audio waveform"></div>
+  </section>
+  <section class="ae-edits" aria-labelledby="aeEditsTitle">
+    <div class="ae-section-head"><h2 id="aeEditsTitle">Edits <span id="aeCount">0</span></h2><button type="button" id="aeUndo" title="Undo last edit" aria-label="Undo last edit" disabled><i class="fas fa-undo" aria-hidden="true"></i></button></div>
+    <div id="aeRows"></div>
+    <div class="ae-sample">
+      <label for="aeSample">Replacement sound <small>MP3, WAV, OGG, M4A / 8 MB / 30 seconds max</small></label>
+      <input type="file" id="aeSample" accept=".mp3,.wav,.ogg,.m4a,audio/*">
+      <audio id="aeSamplePreview" controls hidden preload="metadata"></audio>
+    </div>
+  </section>
+  <section class="ae-preview" aria-labelledby="aePreviewTitle">
+    <div class="ae-section-head"><h2 id="aePreviewTitle">Edited preview</h2><button type="button" id="aeRender" disabled><i class="fas fa-headphones" aria-hidden="true"></i> Render preview</button></div>
+    <p id="aeStatus" role="status" aria-live="polite">Loading audio...</p>
+    <audio id="aePreview" controls hidden preload="metadata"></audio>
+    <div class="ae-publish">
+      <a id="aeDownload" class="ae-download" hidden><i class="fas fa-download" aria-hidden="true"></i> Download edited MP3</a>
+      <button type="button" id="aePublish" disabled {% if not can_manage_audio %}hidden{% endif %}><i class="fas fa-check" aria-hidden="true"></i> Publish edited song</button>
+    </div>
+  </section>
+  <section class="ae-history" aria-labelledby="aeHistoryTitle"><h2 id="aeHistoryTitle">Recent versions</h2><ul id="aeHistory"></ul></section>
+  <dialog id="aeConfirm">
+    <form method="dialog">
+      <h2>Replace the published song?</h2>
+      <p>Playlists and customer downloads will use this edited MP3. The previous audio will be retained privately.</p>
+      <label class="ae-confirm-check"><input type="checkbox" id="aeReviewed"> I have listened to the edited sections.</label>
+      <div class="ae-dialog-actions"><button type="submit" value="cancel">Cancel</button><button type="submit" value="publish" id="aeConfirmPublish" disabled>Publish</button></div>
+    </form>
+  </dialog>
+  <form hidden id="aeCsrf">{% csrf_token %}</form>
+  {{ editor_data|json_script:'audioEditorData' }}
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripter %}
+<script type="module" src="{% static 'home/js/audio-editor.js' %}?v=20261108-users-2"></script>
+{% endblock %}

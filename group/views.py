@@ -5,6 +5,7 @@ from django.urls import reverse_lazy
 from .models import Group, Album
 from munkz.models import ArtistProfile
 from music.models import AudioFile
+from music.profile_playlist import profile_playlist
 # from django.utils import timezone for filtering events
 from django.utils import timezone
 from schedule.models import Calendar
@@ -23,13 +24,15 @@ def group(request):
 def GroupDeView(request, id):
     template_name = 'group_detail.html'
     group_detail = Group.objects.get(id=id)
-    group_album_list = Album.objects.all().filter(group__id=group_detail.pk)
+    group_album_list = Album.objects.filter(group_id=group_detail.pk).order_by('-release_date', '-pk')
     group_member_list = ArtistProfile.objects.all().filter(group__id=group_detail.pk)
     calendar = Calendar.objects.get_or_create_calendar_for_object(
         group_detail, name=f"{group_detail.group_name} Calendar"
     )
     upcoming_events = calendar.events.filter(start__gte=timezone.now()).order_by('start')
     old_events = calendar.events.filter(start__lt=timezone.now()).order_by('-start')
+    tracks = AudioFile.objects.filter(group_album__group=group_detail, is_playlist_hidden=False)
+    hero_tracks = profile_playlist(tracks)
 
     return render(
         request,
@@ -41,6 +44,7 @@ def GroupDeView(request, id):
             'calendar': calendar,
             'upcoming_events': upcoming_events,
             'old_events': old_events,
+            'hero_tracks': hero_tracks,
              },
     )
 
@@ -141,7 +145,7 @@ def album(request):
 def AlbumDeView(request, id):
     template_name = 'album_detail.html'
     album_detail = Album.objects.get(id=id) 
-    album_song_list = AudioFile.objects.all().filter(group_album__id=album_detail.pk).order_by('track_number')
+    album_song_list = AudioFile.objects.filter(group_album__id=album_detail.pk, is_playlist_hidden=False).order_by('track_number')
     
     return render(
         request,

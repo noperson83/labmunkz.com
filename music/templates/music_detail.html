@@ -161,6 +161,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 <!-- Share Buttons -->
                 <div class="share-buttons">
+                  {% if user.is_authenticated and user.is_active and music_detail.audio_file %}
+                    <a class="download-song-button" href="{% url 'music:audio-editor' music_detail.pk %}"><i class="fas fa-sliders" aria-hidden="true"></i> Edit audio</a>
+                  {% endif %}
                   {% with page_url=request.build_absolute_uri %}
                     <a id="shareFacebook"
                        href="https://www.facebook.com/sharer/sharer.php?u={{ page_url|urlencode }}"

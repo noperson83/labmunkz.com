@@ -1,0 +1,37 @@
+<section id="about" class="lp-sidebar-section">
+    <h2>From the lab</h2>
+    <p>Underground music, art, and live experiments. Loopers, guitars, turntables, poetry, visuals, and fearless vocals.</p>
+    <p class="lp-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Tucson, Arizona</p>
+    <div class="lp-socials" aria-label="Lab Munkz social links">
+        <a href="https://open.spotify.com/artist/7INHTJTpRjrNg6RpCFvSRW" target="_blank" rel="noopener" title="Spotify" aria-label="Lab Munkz on Spotify"><i class="fab fa-spotify" aria-hidden="true"></i></a>
+        <a href="https://itunes.apple.com/us/artist/labmunkzink/id1086239160" target="_blank" rel="noopener" title="Apple Music" aria-label="Lab Munkz on Apple Music"><i class="fab fa-itunes-note" aria-hidden="true"></i></a>
+        <a href="https://www.youtube.com/channel/UCZp7m-ZslYaYGN4zbYW9qcA" target="_blank" rel="noopener" title="YouTube" aria-label="Lab Munkz on YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+        <a href="https://www.tiktok.com/@hiphopculturedotorg" target="_blank" rel="noopener" title="TikTok" aria-label="Lab Munkz on TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+        <a href="https://twitter.com/HHCultureOrg" target="_blank" rel="noopener" title="Twitter" aria-label="Lab Munkz on Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+    </div>
+    <section class="lp-collective" aria-labelledby="collective-heading"><h3 id="collective-heading">The collective</h3>
+        <p>Original members: Dr. Nope / Jesus / Marcus Lovato, St. Dominic / DJ Captain Antenna, and DJ Prado.</p>
+        <h3>Marcus</h3><div class="lp-text-links"><a href="https://www.facebook.com/DrMarcusLovato" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/drnoperson" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@drnoperson" target="_blank" rel="noopener">YouTube</a></div>
+        <h3>St. Dominic</h3><div class="lp-text-links"><a href="https://www.facebook.com/LABMUNKZink" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/wwwlabmunkzartcom/" target="_blank" rel="noopener">Instagram</a></div>
+    </section>
+</section>
+<section class="lp-sidebar-section lp-record" aria-labelledby="record-heading">
+    <h2 id="record-heading">On the turntable</h2>
+    {% if doll_hair %}
+    <a class="lp-record-heading" href="{% url 'group:album-detail' doll_hair.0.group_album.pk %}">
+        {% if doll_hair.0.group_album.cover_art %}<img src="{{ doll_hair.0.group_album.cover_art.url }}" alt="{{ doll_hair.0.group_album }} cover" width="68" height="68" loading="lazy">{% endif %}
+        <span>{{ doll_hair.0.group_album }}<small>{{ doll_hair.0.group_album.group }}</small></span>
+    </a>
+    <p id="lp-track-title">{{ doll_hair.0.title }}</p>
+    <audio id="lp-player" controls preload="none" src="{{ doll_hair.0.audio_file.url }}" aria-label="Featured record player"></audio>
+    <details class="lp-details"><summary>Tracks <span class="lp-muted">{{ doll_hair|length }}</span></summary>
+        <ol class="lp-tracks">{% for song in doll_hair %}
+        <li><button type="button" data-track-src="{{ song.audio_file.url }}" data-track-title="{{ song.title }}" {% if forloop.first %}aria-current="true"{% endif %}><span>{{ song.track_number|default:forloop.counter }}</span>{{ song.title }}</button><a href="{% url 'music:music-detail' song.pk %}" aria-label="Details for {{ song.title }}" title="Song details"><i class="fas fa-info-circle" aria-hidden="true"></i></a></li>
+        {% endfor %}</ol>
+    </details>
+    {% else %}<a href="{% url 'music:music' %}">Explore the music <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+</section>
+<section id="booking" class="lp-sidebar-section">
+    <h2>Booking &amp; press</h2><p>Live sets, interviews, airplay, collaborations, and media features.</p>
+    <div class="lp-contact"><a href="mailto:musicsoul@live.com"><i class="far fa-envelope" aria-hidden="true"></i> St. Dominic</a><a href="mailto:labmunkzink@gmail.com"><i class="far fa-envelope" aria-hidden="true"></i> Dr. Nope</a></div>
+</section>
