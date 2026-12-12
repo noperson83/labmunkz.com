@@ -11,7 +11,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 import venv
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 FILES = ['helper_app.py','helper_client.py','lyric_pipeline.py','requirements.txt','NOTICE.txt']
 
 

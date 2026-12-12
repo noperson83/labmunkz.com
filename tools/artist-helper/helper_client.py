@@ -30,7 +30,7 @@ class APIClient:
     def request(self, path, method='POST', *, data=None, file=None, lease=None, stream=False):
         if not isinstance(path, str) or not path.startswith(API) or '..' in path or '\\' in path or urlsplit(path).netloc:
             raise HelperError('Refusing an unexpected server URL.')
-        headers = {'Accept': 'application/json', 'User-Agent': 'LabMunkzHelper/0.1.0'}
+        headers = {'Accept': 'application/json', 'User-Agent': 'LabMunkzHelper/0.1.1'}
         if self.token:
             headers['Authorization'] = 'Bearer ' + self.token
         if lease:
@@ -93,6 +93,16 @@ def file_hash(path):
         return hashlib.file_digest(handle, 'sha256').hexdigest()
 
 
+def processing_python():
+    executable = Path(sys.executable)
+    # pythonw can discard inherited streams in nested console workers on Windows.
+    if executable.name.lower() == 'pythonw.exe':
+        executable = executable.with_name('python.exe')
+        if not executable.is_file():
+            raise HelperError('The processing Python runtime is missing. Reopen the installer.')
+    return str(executable)
+
+
 def stop_process(process):
     if process.poll() is not None:
         return
@@ -145,7 +155,7 @@ class Worker:
                 if file_hash(inputs['source']) != job['source_hash']:
                     raise HelperError('Source verification failed.')
                 output = folder / 'result'
-                command = [sys.executable, str(Path(__file__).with_name('lyric_pipeline.py'))]
+                command = [processing_python(), str(Path(__file__).with_name('lyric_pipeline.py'))]
                 if job['kind'] == 'transcribe':
                     command += ['transcribe', '--audio', str(inputs['source']), '--output', str(output),
                                 '--model', self.model, '--device', 'cpu', '--language', job['language']]

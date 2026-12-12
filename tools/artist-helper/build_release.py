@@ -10,7 +10,7 @@ names = ['helper_app.py', 'helper_client.py', 'bootstrap.py', 'Start-Windows.cmd
 contents = {name: (root/name).read_bytes() for name in names}
 hashes = {name: hashlib.sha256(data).hexdigest() for name, data in contents.items()}
 contents['SHA256SUMS.json'] = json.dumps(hashes, indent=2).replace('\n', '\r\n').encode('utf-8')
-destination = root.parents[1]/'static/downloads/labmunkz-helper-0.1.0.zip'
+destination = root.parents[1]/'static/downloads/labmunkz-helper-0.1.1.zip'
 destination.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as archive:
     for name, data in contents.items():

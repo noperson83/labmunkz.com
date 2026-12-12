@@ -8,11 +8,18 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 import uuid
-from helper_client import API, APIClient, HelperError, Worker, file_hash
+from helper_client import API, APIClient, HelperError, Worker, file_hash, processing_python
 from lyric_pipeline import ffmpeg_path
 
 
 class ClientTests(unittest.TestCase):
+    def test_windowless_python_uses_console_worker(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            console = Path(temporary)/'python.exe'
+            console.touch()
+            with patch('helper_client.sys.executable', str(console.with_name('pythonw.exe'))):
+                self.assertEqual(processing_python(), str(console))
+
     def test_external_urls_never_receive_token(self):
         session=Mock()
         client=APIClient('fictional-token',session)
@@ -61,7 +68,10 @@ class ClientTests(unittest.TestCase):
                 return {'ok':True}
         api=LocalAPI()
         worker=Worker(api,lambda text:None)
-        worker.process(job)
+        import sys
+        executable = str(Path(sys.executable).with_name('pythonw.exe')) if sys.platform == 'win32' else sys.executable
+        with patch('helper_client.sys.executable', executable):
+            worker.process(job)
         self.assertTrue(api.completed)
         self.assertEqual(api.uploads[0][0],'render.mp4')
         self.assertGreater(api.uploads[0][2],10000)
